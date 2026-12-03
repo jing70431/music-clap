@@ -215,6 +215,70 @@
       animation: animFloorRipple 0.95s infinite ease-out;
     }
 
+    /* 第二、三、四關：示範到該拍時「手動態的拍一下、背景亮一下」 */
+    @keyframes singleBeatClapLeft {
+      0% { transform: translate(-22px, 6px) rotate(-16deg); }
+      42% { transform: translate(0px, 0px) rotate(0deg); }
+      65% { transform: translate(2px, -2px) rotate(2deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+    @keyframes singleBeatClapRight {
+      0% { transform: translate(22px, 6px) rotate(16deg); }
+      42% { transform: translate(0px, 0px) rotate(0deg); }
+      65% { transform: translate(-2px, -2px) rotate(-2deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+    @keyframes singleBeatPatHand {
+      0% { transform: translateY(-24px) scale(1.05); }
+      42% { transform: translateY(5px) scale(0.95); }
+      70% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(0px) scale(1); }
+    }
+    @keyframes singleBeatStompFoot {
+      0% { transform: translate(6px, -30px) rotate(-26deg); }
+      42% { transform: translate(0px, 5px) rotate(-10deg); }
+      70% { transform: translate(0px, 0px) rotate(-14deg); }
+      100% { transform: translate(0px, 0px) rotate(-14deg); }
+    }
+    @keyframes singleBeatSpark {
+      0%, 28% { opacity: 0; transform: scale(0.5); }
+      48% { opacity: 1; transform: scale(1.18); }
+      100% { opacity: 0.25; transform: scale(1); }
+    }
+
+    .play-beat-anim .clap-left-group {
+      transform-origin: 95px 175px;
+      animation: singleBeatClapLeft 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .play-beat-anim .clap-right-group {
+      transform-origin: 125px 185px;
+      animation: singleBeatClapRight 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .play-beat-anim .clap-sparks-group {
+      transform-origin: 112px 35px;
+      animation: singleBeatSpark 0.55s ease-out forwards;
+    }
+    .play-beat-anim .pat-left-group {
+      transform-origin: 75px 45px;
+      animation: singleBeatPatHand 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .play-beat-anim .pat-right-group {
+      transform-origin: 145px 45px;
+      animation: singleBeatPatHand 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .play-beat-anim .pat-sparks-group {
+      transform-origin: 110px 75px;
+      animation: singleBeatSpark 0.55s ease-out forwards;
+    }
+    .play-beat-anim .stomp-foot-group {
+      transform-origin: 114px 148px;
+      animation: singleBeatStompFoot 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .play-beat-anim .stomp-sparks-group {
+      transform-origin: 105px 185px;
+      animation: singleBeatSpark 0.55s ease-out forwards;
+    }
+
     /* 氣功波紋光圈 */
     @keyframes qiWave {
       0% { opacity: 0.92; transform: scale(0.86); }
@@ -224,17 +288,43 @@
       position: absolute;
       inset: 0;
       border-radius: 1.5rem;
-      border: 6px solid #F4BE41;
-      pointer-events: none;
-      animation: qiWave 0.48s ease-out forwards;
+    /* 節拍亮起效果（第一下閃一下、再第二下閃一下） */
+    @keyframes beatFlashPop {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.1) translateY(-8px); }
+      100% { transform: scale(1.05) translateY(-4px); }
+    }
+    .beat-lit {
+      animation: beatFlashPop 0.35s ease-out forwards;
+      background-color: #FEF08A !important;
+      border-color: #D93829 !important;
+      box-shadow: 0 8px 0 #D93829, 0 0 0 8px rgba(250, 204, 21, 0.72) !important;
     }
 
-    /* 節拍亮起效果 */
-    .beat-lit {
-      transform: scale(1.06) translateY(-5px);
-      background-color: #FEF3C7 !important;
-      border-color: #D93829 !important;
-      box-shadow: 0 8px 0 #D93829, 0 0 0 5px rgba(244, 190, 65, 0.58) !important;
+    /* 同動作分組外框（讓學生一眼看出同一個動作連續做幾下） */
+    .action-group-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 3.5px dashed #F59E0B;
+      border-radius: 2rem;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* 次數點數圓點指示燈 */
+    .count-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: #FDE68A;
+      border: 3px solid #1E293B;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .count-dot.dot-lit {
+      background-color: #D93829;
+      transform: scale(1.35);
     }
   </style>
 </head>
@@ -352,26 +442,14 @@
           <!-- 題目圖片卡片區（動態適應 2～6 拍並排） -->
           <div id="challenge-beats-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
-          <!-- 公佈答案後顯示的清晰中文順序與次數橫幅 -->
-          <div id="challenge-answer-banner" class="hidden bg-[#ECFDF5] border-4 border-[#10B981] rounded-2xl p-4 text-center shadow-sm">
-            <div id="challenge-answer-text" class="text-2xl sm:text-3xl font-black text-[#065F46] tracking-wide">
-              拍手 3 次
-            </div>
-          </div>
-
-          <!-- 兩步驟課堂控制列（無節拍器，僅保留公佈答案與下一題） -->
+          <!-- 課堂控制列（已移除公佈答案，進入小關卡即自動示範） -->
           <div class="bg-white/90 border-3 border-[#1E293B] rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <button onclick="revealChallengeAnswer()" id="challenge-reveal-btn" class="btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2">
-              <span>🎉</span>
-              <span>公佈答案並示範</span>
-            </button>
-
-            <button onclick="replayChallengeDemo()" id="challenge-replay-btn" class="hidden btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-6 py-4 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
+            <button onclick="replayChallengeDemo()" id="challenge-replay-btn" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2">
               <span>🔊</span>
               <span>再聽一次示範</span>
             </button>
 
-            <button onclick="nextQuestionOrCompleteLevel()" id="challenge-next-btn" class="hidden btn-3d bg-[#D93829] hover:bg-red-600 text-white font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2">
+            <button onclick="nextQuestionOrCompleteLevel()" id="challenge-next-btn" class="btn-3d bg-[#D93829] hover:bg-red-600 text-white font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2">
               <span>➡️</span>
               <span>下一題</span>
             </button>
@@ -478,15 +556,15 @@
     function getActionCartoonSVG(type, beatNumber = null, animated = false) {
       if (type === 'clap') {
         const badgeHtml = beatNumber !== null
-          ? `<g transform="translate(116, 152)">
-               <rect x="-20" y="-22" width="40" height="44" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
-               <text x="0" y="11" text-anchor="middle" font-size="30" font-weight="900" fill="#1E293B">${beatNumber}</text>
+          ? `<g transform="translate(110, 168)">
+               <rect x="-24" y="-22" width="48" height="44" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
+               <text x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#1E293B">${beatNumber}</text>
              </g>`
           : '';
         return `
           <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm">
             <!-- 粉紅放射狀拍擊短線 -->
-            <g class="${animated ? 'dyn-clap-sparks' : ''}" stroke="#EC4899" stroke-width="4.2" stroke-linecap="round">
+            <g class="clap-sparks-group ${animated ? 'dyn-clap-sparks' : ''}" stroke="#EC4899" stroke-width="4.2" stroke-linecap="round">
               <line x1="88" y1="34" x2="82" y2="17" />
               <line x1="112" y1="30" x2="112" y2="11" />
               <line x1="136" y1="34" x2="142" y2="17" />
@@ -495,7 +573,7 @@
             </g>
 
             <!-- 後方左手掌（清楚畫出大拇指＋四指共5根手指＋白色指甲） -->
-            <g class="${animated ? 'dyn-clap-left' : ''}">
+            <g class="clap-left-group ${animated ? 'dyn-clap-left' : ''}">
               <path d="M62 184 L66 136
                        L46 105 C42 98 51 92 56 99 L72 120
                        L67 71 C67 62 78 62 79 71 L83 110
@@ -514,7 +592,7 @@
             </g>
 
             <!-- 前方右手掌（清楚畫出大拇指＋四指共5根手指＋白色指甲） -->
-            <g class="${animated ? 'dyn-clap-right' : ''}">
+            <g class="clap-right-group ${animated ? 'dyn-clap-right' : ''}">
               <path d="M86 196 L94 146
                        L74 115 C70 108 79 102 84 109 L101 131
                        L98 77 C98 68 109 68 110 77 L113 118
@@ -540,8 +618,8 @@
 
       if (type === 'pat') {
         const badgeHtml = beatNumber !== null
-          ? `<g transform="translate(110, 128)">
-               <rect x="-18" y="-20" width="36" height="40" rx="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
+          ? `<g transform="translate(110, 142)">
+               <rect x="-24" y="-22" width="48" height="44" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
                <text x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#1E293B">${beatNumber}</text>
              </g>`
           : '';
@@ -575,7 +653,7 @@
             </g>
 
             <!-- 粉紅拍擊動態線 -->
-            <g class="${animated ? 'dyn-pat-sparks' : ''}" stroke="#EC4899" stroke-width="4" stroke-linecap="round">
+            <g class="pat-sparks-group ${animated ? 'dyn-pat-sparks' : ''}" stroke="#EC4899" stroke-width="4" stroke-linecap="round">
               <line x1="46" y1="62" x2="32" y2="52" />
               <line x1="44" y1="84" x2="28" y2="84" />
               <line x1="174" y1="62" x2="188" y2="52" />
@@ -583,7 +661,7 @@
             </g>
 
             <!-- 左手五指張開由上往下按壓左大腿正面 -->
-            <g class="${animated ? 'dyn-pat-left' : ''}">
+            <g class="pat-left-group ${animated ? 'dyn-pat-left' : ''}">
               <path d="M62 16 L88 16 L90 48
                        L101 66 C104 71 98 76 94 71 L86 58
                        L91 84 C92 90 85 91 84 85 L80 62
@@ -601,7 +679,7 @@
             </g>
 
             <!-- 右手五指張開由上往下按壓右大腿正面 -->
-            <g class="${animated ? 'dyn-pat-right' : ''}">
+            <g class="pat-right-group ${animated ? 'dyn-pat-right' : ''}">
               <path d="M132 16 L158 16 L160 50
                        L170 74 C173 80 167 83 164 78 L155 60
                        L160 84 C161 90 154 92 153 86 L147 62
@@ -624,15 +702,15 @@
 
       // stomp：藍色直筒長褲＋紅白相間運動鞋微微斜傾重踩地板＋震動波紋（呈現跺腳動態）
       const badgeHtml = beatNumber !== null
-        ? `<g transform="translate(132, 86)">
-             <rect x="-20" y="-22" width="40" height="44" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
-             <text x="0" y="11" text-anchor="middle" font-size="30" font-weight="900" fill="#1E293B">${beatNumber}</text>
+        ? `<g transform="translate(132, 74)">
+             <rect x="-24" y="-22" width="48" height="44" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
+             <text x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#1E293B">${beatNumber}</text>
            </g>`
         : '';
       return `
         <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm">
           <!-- 地板基準與踩踏震動波紋 -->
-          <g class="${animated ? 'dyn-stomp-sparks' : ''}" stroke="#1E293B" stroke-width="3.8" stroke-linecap="round" fill="none">
+          <g class="stomp-sparks-group ${animated ? 'dyn-stomp-sparks' : ''}" stroke="#1E293B" stroke-width="3.8" stroke-linecap="round" fill="none">
             <path d="M40 162 Q28 173 39 183" />
             <path d="M29 154 Q13 173 28 191" />
             <line x1="48" y1="196" x2="26" y2="206" />
@@ -641,13 +719,13 @@
           </g>
 
           <!-- 向下重踩的粉紅動態速度線 -->
-          <g class="${animated ? 'dyn-stomp-sparks' : ''}" stroke="#EC4899" stroke-width="3.8" stroke-linecap="round">
+          <g class="stomp-sparks-group ${animated ? 'dyn-stomp-sparks' : ''}" stroke="#EC4899" stroke-width="3.8" stroke-linecap="round">
             <line x1="78" y1="88" x2="73" y2="112" />
             <line x1="64" y1="98" x2="59" y2="120" />
           </g>
 
           <!-- 整隻腳踝與鞋子稍微斜斜的（逆時針微傾 -14 度），呈現抬起往下跺腳的動態樣子 -->
-          <g class="${animated ? 'dyn-stomp-foot' : ''}" transform="rotate(-14 114 148)">
+          <g class="stomp-foot-group ${animated ? 'dyn-stomp-foot' : ''}" transform="rotate(-14 114 148)">
             <!-- 藍色直筒長褲側視特寫 -->
             <path d="M96 24 L144 24 L144 152 L96 152 Z"
                   fill="#2B7A9E" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round" />
@@ -1124,19 +1202,18 @@
     let activeChallengeLevel = null;
     let challengeQuestions = [];
     let challengeQIndex = 0;
-    let challengeRevealed = false;
     let lastRandomSignature = '';
-    const FIXED_DEMO_BEAT_MS = 650;
+    const FIXED_DEMO_BEAT_MS = 900;
 
     function setupChallengeLevel(lv) {
       activeChallengeLevel = lv;
       challengeQuestions = lv.fixedQuestions.map(q => [...q]);
       challengeQIndex = 0;
-      challengeRevealed = false;
       lastRandomSignature = challengeQuestions[0].join(',');
 
       document.getElementById('mode-challenge').classList.remove('hidden');
       renderChallengeView();
+      scheduleAutoDemoOnQuestion();
     }
 
     /* 嚴格遵守各關規則的隨機題目產生器 */
@@ -1179,131 +1256,123 @@
       stopAllAudioLoops();
       const newSeq = buildRandomSequenceForLevel(activeChallengeLevel.id);
       challengeQuestions[challengeQIndex] = newSeq;
-      challengeRevealed = false;
       renderChallengeView();
-    }
-
-    /* 根據關卡規則格式化揭曉答案的清晰中文文字 */
-    function formatAnswerSummary(levelId, seq) {
-      if (levelId === 2) {
-        // 例如：「拍手 3 次」
-        return `${ACTION_LABELS[seq[0]]} ${seq.length} 次`;
-      }
-
-      if (levelId === 3) {
-        // 將連續相同動作分組或統計次數，例如：「拍手 2 次 ➔ 拍腿 1 次」
-        const counts = {};
-        const order = [];
-        seq.forEach(act => {
-          if (!counts[act]) {
-            counts[act] = 0;
-            order.push(act);
-          }
-          counts[act]++;
-        });
-        return order.map(act => `${ACTION_LABELS[act]} ${counts[act]} 次`).join(' ➔ ');
-      }
-
-      // 第四關：顯示完整中文序列，例如：「拍手 ➔ 拍腿 ➔ 跺腳 ➔ 拍手」
-      return seq.map(act => ACTION_LABELS[act]).join(' ➔ ');
+      scheduleAutoDemoOnQuestion();
     }
 
     function renderChallengeView() {
+      const lv = activeChallengeLevel;
       const totalQ = challengeQuestions.length;
       const seq = challengeQuestions[challengeQIndex];
+
       document.getElementById('stage-step-pill').textContent = `第 ${challengeQIndex + 1} / ${totalQ} 題`;
 
-      // 渲染上方 1～12 題號進度圓圈
+      // 渲染上方 1～12 題進度圓圈
       const dotsBar = document.getElementById('challenge-dots-bar');
       dotsBar.innerHTML = challengeQuestions.map((_, idx) => {
         const isCurrent = idx === challengeQIndex;
-        const isDone = idx < challengeQIndex || (idx === challengeQIndex && challengeRevealed);
-        let cls = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full font-black text-xs sm:text-sm border-2 border-[#1E293B] flex items-center justify-center transition-all ';
-        if (isCurrent) {
-          cls += 'bg-[#D93829] text-white scale-110';
-        } else if (isDone) {
-          cls += 'bg-[#10B981] text-[#1E293B]';
-        } else {
-          cls += 'bg-white text-slate-500';
-        }
-        return `<button onclick="jumpToChallengeQuestion(${idx})" class="${cls}">${idx + 1}</button>`;
+        const styleClass = isCurrent
+          ? 'bg-[#D93829] text-white border-[#1E293B] scale-110'
+          : 'bg-white text-[#1E293B] border-[#1E293B] hover:bg-amber-100';
+        return `
+          <button onclick="jumpToChallengeQuestion(${idx})"
+                  class="${styleClass} w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 font-black text-xs sm:text-sm flex items-center justify-center transition-transform">
+            ${idx + 1}
+          </button>
+        `;
       }).join('');
 
-      // 根據拍數自動調整網格欄數（2 拍 2 欄、3 拍 3 欄、4 拍 4 欄、5～6 拍 3 欄）
-      const grid = document.getElementById('challenge-beats-grid');
-      if (seq.length === 2) {
-        grid.className = 'grid grid-cols-2 max-w-2xl mx-auto gap-4 sm:gap-6';
-      } else if (seq.length === 3) {
-        grid.className = 'grid grid-cols-1 sm:grid-cols-3 max-w-4xl mx-auto gap-4 sm:gap-5';
-      } else if (seq.length === 4) {
-        grid.className = 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5';
-      } else {
-        grid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4';
-      }
-
-      grid.innerHTML = '';
-      seq.forEach((type, idx) => {
-        const beatNum = idx + 1;
-        const card = document.createElement('div');
-        card.id = `challenge-beat-${idx}`;
-        card.className = `rhythm-box border-4 border-[#1E293B] rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center shadow-sm transition-all duration-150 ${challengeRevealed ? 'bg-[#ECFDF5]' : 'bg-white'}`;
-
-        // 出題時只顯示大圖片（隱藏文字答案），公佈答案後揭曉中文名稱
-        const topLabelHtml = challengeRevealed
-          ? `<div class="bg-[#10B981] text-[#1E293B] border-2 border-[#1E293B] px-4 py-1 rounded-full text-xl sm:text-2xl font-black mb-1">${ACTION_LABELS[type]}</div>`
-          : `<div class="h-9 sm:h-10 mb-1"></div>`;
-
-        card.innerHTML = `
-          ${topLabelHtml}
-          <div class="w-36 h-36 sm:w-44 sm:h-44 my-1">
-            ${getActionCartoonSVG(type, beatNum)}
-          </div>
-        `;
-        grid.appendChild(card);
+      // 將連續相同的動作自動分組
+      const groups = [];
+      let globalBeatIdx = 0;
+      seq.forEach(type => {
+        const lastGroup = groups[groups.length - 1];
+        if (lastGroup && lastGroup.type === type) {
+          lastGroup.items.push({ type, globalIdx: globalBeatIdx, subBeat: lastGroup.items.length + 1 });
+        } else {
+          groups.push({
+            type,
+            items: [{ type, globalIdx: globalBeatIdx, subBeat: 1 }]
+          });
+        }
+        globalBeatIdx++;
       });
 
-      // 答案文字橫幅與底部按鈕狀態
-      const ansBanner = document.getElementById('challenge-answer-banner');
-      const replayBtn = document.getElementById('challenge-replay-btn');
+      const grid = document.getElementById('challenge-beats-grid');
+      grid.className = 'flex flex-wrap items-stretch justify-center gap-4 sm:gap-6';
+      grid.innerHTML = '';
+
+      groups.forEach(group => {
+        const groupBox = document.createElement('div');
+        groupBox.className = 'action-group-box shadow-sm';
+
+        // 點數圓點列（第一下閃一下、再第二下閃一下）
+        const dotsRow = document.createElement('div');
+        dotsRow.className = 'flex items-center justify-center gap-2.5 pt-1';
+        group.items.forEach(item => {
+          const dot = document.createElement('span');
+          dot.id = `challenge-dot-${item.globalIdx}`;
+          dot.className = 'count-dot';
+          dotsRow.appendChild(dot);
+        });
+        groupBox.appendChild(dotsRow);
+
+        // 組內各下卡片並排
+        const cardsRow = document.createElement('div');
+        cardsRow.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-4';
+
+        group.items.forEach(item => {
+          const card = document.createElement('div');
+          card.id = `challenge-beat-${item.globalIdx}`;
+          card.onclick = () => {
+            playBodyPercussion(item.type);
+            card.classList.remove('play-beat-anim', 'beat-lit');
+            void card.offsetWidth;
+            card.classList.add('play-beat-anim', 'beat-lit');
+
+            const dot = document.getElementById(`challenge-dot-${item.globalIdx}`);
+            if (dot) {
+              dot.classList.add('dot-lit');
+              setTimeout(() => {
+                dot.classList.remove('dot-lit');
+                card.classList.remove('beat-lit', 'play-beat-anim');
+              }, 550);
+            }
+          };
+          card.className = 'rhythm-box bg-white cursor-pointer border-4 border-[#1E293B] rounded-3xl p-3.5 sm:p-4 flex flex-col items-center text-center shadow-sm transition-all duration-150 hover:bg-amber-50/70';
+
+          card.innerHTML = `
+            <div class="w-32 h-32 sm:w-40 sm:h-40">
+              ${getActionCartoonSVG(item.type, item.subBeat)}
+            </div>
+          `;
+          cardsRow.appendChild(card);
+        });
+
+        groupBox.appendChild(cardsRow);
+        grid.appendChild(groupBox);
+      });
+
+      // 底部下一題／解鎖下一關按鈕狀態
       const nextBtn = document.getElementById('challenge-next-btn');
-
-      if (challengeRevealed) {
-        ansBanner.classList.remove('hidden');
-        document.getElementById('challenge-answer-text').textContent = formatAnswerSummary(activeChallengeLevel.id, seq);
-
-        replayBtn.classList.remove('hidden');
-        nextBtn.classList.remove('hidden');
-
-        if (challengeQIndex < totalQ - 1) {
-          nextBtn.innerHTML = '<span>➡️</span><span>下一題</span>';
-          nextBtn.className = 'btn-3d bg-[#D93829] hover:bg-red-600 text-white font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
-        } else if (activeChallengeLevel.id < 4) {
-          const nextLv = LEVELS_DATA.find(l => l.id === activeChallengeLevel.id + 1);
-          nextBtn.innerHTML = `<span>⭐</span><span>完成${activeChallengeLevel.numText}，解鎖${nextLv.numText}！</span>`;
-          nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
-        } else {
-          nextBtn.innerHTML = '<span>🏆</span><span>完成第四關！領取神龍大俠獎章</span>';
-          nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
-        }
+      if (challengeQIndex < totalQ - 1) {
+        nextBtn.innerHTML = '<span>➡️</span><span>下一題</span>';
+        nextBtn.className = 'btn-3d bg-[#D93829] hover:bg-red-600 text-white font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
+      } else if (activeChallengeLevel.id < 4) {
+        const nextLv = LEVELS_DATA.find(l => l.id === activeChallengeLevel.id + 1);
+        nextBtn.innerHTML = `<span>⭐</span><span>完成${activeChallengeLevel.numText}，解鎖${nextLv.numText}！</span>`;
+        nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
       } else {
-        ansBanner.classList.add('hidden');
-        replayBtn.classList.add('hidden');
-        nextBtn.classList.add('hidden');
+        nextBtn.innerHTML = '<span>🏆</span><span>完成第四關！領取神龍大俠獎章</span>';
+        nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
       }
     }
 
     function jumpToChallengeQuestion(idx) {
       stopAllAudioLoops();
       challengeQIndex = idx;
-      challengeRevealed = false;
       renderChallengeView();
-    }
-
-    function revealChallengeAnswer() {
-      stopAllAudioLoops();
-      challengeRevealed = true;
-      renderChallengeView();
-      playChallengeDemoMeasure();
+      scheduleAutoDemoOnQuestion();
     }
 
     function replayChallengeDemo() {
@@ -1315,8 +1384,8 @@
       stopAllAudioLoops();
       if (challengeQIndex < challengeQuestions.length - 1) {
         challengeQIndex++;
-        challengeRevealed = false;
         renderChallengeView();
+        scheduleAutoDemoOnQuestion();
         return;
       }
 
@@ -1339,34 +1408,54 @@
     }
 
     /* ==========================================================================
-       8. 答案自動亮燈演奏引擎（無節拍器）
+       8. 自動亮燈與動態拍擊演奏引擎（手動態的拍一下、背景亮一下）
        ========================================================================== */
     let scheduledTimers = [];
 
     function stopAllAudioLoops() {
       scheduledTimers.forEach(t => clearTimeout(t));
       scheduledTimers = [];
-      document.querySelectorAll('.rhythm-box').forEach(el => el.classList.remove('beat-lit'));
+      document.querySelectorAll('.rhythm-box').forEach(el => el.classList.remove('beat-lit', 'play-beat-anim'));
+      document.querySelectorAll('.count-dot').forEach(el => el.classList.remove('dot-lit'));
+    }
+
+    function scheduleAutoDemoOnQuestion() {
+      const startDelayTid = setTimeout(() => {
+        playChallengeDemoMeasure();
+      }, 280);
+      scheduledTimers.push(startDelayTid);
     }
 
     function playChallengeDemoMeasure() {
       const seq = challengeQuestions[challengeQIndex];
       const beatCount = seq.length;
+      const flashDurationMs = Math.floor(FIXED_DEMO_BEAT_MS * 0.65);
 
       for (let i = 0; i < beatCount; i++) {
-        const tid = setTimeout(() => {
-          document.querySelectorAll('#challenge-beats-grid .rhythm-box').forEach(el => el.classList.remove('beat-lit'));
+        // 第 i 下：手動態的拍一下、背景亮一下，同時發出拍擊聲
+        const startTid = setTimeout(() => {
+          document.querySelectorAll('#challenge-beats-grid .rhythm-box').forEach(el => el.classList.remove('beat-lit', 'play-beat-anim'));
+          document.querySelectorAll('#challenge-beats-grid .count-dot').forEach(el => el.classList.remove('dot-lit'));
           const card = document.getElementById(`challenge-beat-${i}`);
-          if (card) card.classList.add('beat-lit');
+          const dot = document.getElementById(`challenge-dot-${i}`);
+          if (card) {
+            void card.offsetWidth;
+            card.classList.add('beat-lit', 'play-beat-anim');
+          }
+          if (dot) dot.classList.add('dot-lit');
           playBodyPercussion(seq[i]);
         }, i * FIXED_DEMO_BEAT_MS);
-        scheduledTimers.push(tid);
-      }
+        scheduledTimers.push(startTid);
 
-      const endTid = setTimeout(() => {
-        document.querySelectorAll('#challenge-beats-grid .rhythm-box').forEach(el => el.classList.remove('beat-lit'));
-      }, FIXED_DEMO_BEAT_MS * beatCount);
-      scheduledTimers.push(endTid);
+        // 閃亮與動作完成後熄滅復位，讓下一拍「再動態拍一下、再亮一下」更分明
+        const offTid = setTimeout(() => {
+          const card = document.getElementById(`challenge-beat-${i}`);
+          const dot = document.getElementById(`challenge-dot-${i}`);
+          if (card) card.classList.remove('beat-lit', 'play-beat-anim');
+          if (dot) dot.classList.remove('dot-lit');
+        }, i * FIXED_DEMO_BEAT_MS + flashDurationMs);
+        scheduledTimers.push(offTid);
+      }
     }
 
     /* ==========================================================================
