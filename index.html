@@ -3,70 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🥋 功夫熊貓武道館地圖：身體打擊樂大冒險</title>
+  <title>功夫熊貓武道館地圖：身體打擊樂大冒險</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --slide-cream: #F9F6EE;
-      --slide-gold: #F4BE41;
-      --slide-gold-light: #FCE29C;
-      --slide-gold-dark: #D99B16;
-      --ink-dark: #1E293B;
-      --accent-red: #D93829;
-      --accent-jade: #10B981;
-    }
-
     body {
       font-family: 'Noto Sans TC', sans-serif;
-      background-color: #EFF6FF;
-      color: var(--ink-dark);
+      background-color: #EEF5FC;
+      color: #1E293B;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
 
-    /* 首頁地圖畫布：天空藍到草地綠漸層背景 */
-    .map-canvas-bg {
-      background: linear-gradient(180deg, #74C8F7 0%, #B3E5FC 55%, #C8E6C9 100%);
-      border: 4px solid #38BDF8;
-      border-radius: 28px;
-      box-shadow: 0 12px 28px rgba(14, 116, 144, 0.16);
-      position: relative;
-      overflow: hidden;
+    /* 垂直關卡地圖畫布背景：天空藍到草地綠漸層（比照減法遊樂園地圖） */
+    .park-map-canvas {
+      background: linear-gradient(180deg, #74C6F7 0%, #B4E2FA 42%, #CBEAD9 75%, #BCE6BE 100%);
+      border: 4px solid #2CA8EC;
+      box-shadow: 0 12px 28px rgba(30, 80, 140, 0.12);
     }
 
-    /* 簡報主舞台卡片（溫暖米白＋墨黑粗框） */
-    .slide-stage {
-      background-color: var(--slide-cream);
-      border: 4px solid #1E293B;
-      box-shadow: 0 8px 0 #1E293B;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-3d {
-      border: 3.5px solid #1E293B;
-      box-shadow: 0 4px 0 #1E293B;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
-    }
-    .btn-3d:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #1E293B;
-    }
-    .btn-3d:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    /* 關卡圓形按鈕（已解鎖／已通關：金黃色；未解鎖：灰色） */
+    /* 關卡圓形立體按鈕（黃色已解鎖 / 灰色未解鎖） */
     .node-circle-unlocked {
-      background: radial-gradient(circle at 35% 30%, #FEF08A 0%, #FACC15 55%, #EAB308 100%);
-      border: 4px solid #CA8A04;
-      box-shadow: 0 5px 0 #A16207, 0 0 0 4px rgba(255, 255, 255, 0.9);
+      background: radial-gradient(circle at 35% 30%, #FDE047 0%, #EAB308 75%, #CA8A04 100%);
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 6px 0 #A16207, 0 10px 18px rgba(0, 0, 0, 0.18);
       color: #713F12;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
@@ -74,352 +35,367 @@
       transform: scale(1.08);
     }
     .node-circle-unlocked:active {
-      transform: scale(0.95) translateY(2px);
-    }
-
-    .node-circle-current {
-      animation: currentPulse 1.8s infinite ease-in-out;
-    }
-    @keyframes currentPulse {
-      0%, 100% { box-shadow: 0 5px 0 #A16207, 0 0 0 4px rgba(255, 255, 255, 0.95); }
-      50% { box-shadow: 0 5px 0 #A16207, 0 0 0 11px rgba(250, 204, 21, 0.45); }
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 2px 0 #A16207;
     }
 
     .node-circle-locked {
-      background: #CBD5E1;
-      border: 4px solid #94A3B8;
-      box-shadow: 0 4px 0 #94A3B8, 0 0 0 3px rgba(255, 255, 255, 0.7);
+      background: radial-gradient(circle at 35% 30%, #CBD5E1 0%, #94A3B8 85%, #64748B 100%);
+      border: 4px solid #E2E8F0;
+      box-shadow: 0 6px 0 #475569, 0 8px 14px rgba(0, 0, 0, 0.12);
       color: #475569;
+      cursor: not-allowed;
     }
 
-    /* 功夫熊貓角色站立在目前最高可挑戰關卡上方 */
-    @keyframes pandaHop {
-      0%, 100% { transform: translate(-50%, 0); }
-      50% { transform: translate(-50%, -8px); }
-    }
-    .panda-avatar-stand {
-      position: absolute;
-      left: 50%;
-      top: -58px;
-      z-index: 25;
-      pointer-events: none;
-      animation: pandaHop 1.4s infinite ease-in-out;
-      filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.25));
-    }
-
-    /* 白色膠囊招式標籤 */
+    /* 招式白色膠囊標籤 */
     .pill-label-unlocked {
       background: #FFFFFF;
-      border: 3px solid #E2E8F0;
-      box-shadow: 0 4px 0 #CBD5E1;
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
       color: #1E293B;
-      transition: transform 0.12s ease, background-color 0.12s ease;
+      transition: transform 0.15s ease;
     }
     .pill-label-unlocked:hover {
-      background: #FEF9C3;
-      border-color: #FACC15;
-      transform: scale(1.04);
+      transform: translateY(-2px);
     }
     .pill-label-locked {
-      background: rgba(255, 255, 255, 0.75);
-      border: 2.5px solid #CBD5E1;
+      background: rgba(255, 255, 255, 0.82);
+      border: 2px solid #CBD5E1;
       color: #64748B;
+      cursor: not-allowed;
     }
 
-    /* 招式點擊彈跳動畫 */
-    @keyframes kungfuBounce {
+    /* 功夫熊貓角色彈跳指示動畫 */
+    @keyframes pandaHop {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+    .panda-mascot {
+      animation: pandaHop 1.5s ease-in-out infinite;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.25));
+    }
+
+    /* Canva 簡報米白卡片與雙層暖黃波浪舞台 */
+    .canva-slide {
+      background-color: #F9F6EE;
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.75rem;
+      border: 4px solid #1E293B;
+      box-shadow: 0 10px 0 #1E293B, 0 18px 34px rgba(0, 0, 0, 0.12);
+    }
+
+    /* 卡片立體按鈕 */
+    .btn-3d {
+      border: 3px solid #1E293B;
+      box-shadow: 0 5px 0 #1E293B;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #1E293B;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1E293B;
+    }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 單次示範：手動態拍一下 ＋ 背景亮一下 */
+    @keyframes beatFlashPulse {
       0% { transform: scale(1); }
-      35% { transform: scale(0.92); }
-      70% { transform: scale(1.06); }
-      100% { transform: scale(1); }
-    }
-    .animate-kungfu-bounce {
-      animation: kungfuBounce 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* =========================================================
-       第一關：三個動作連續動態示範動畫（拍手、拍腿、跺腳）
-       ========================================================= */
-    @keyframes animClapLeft {
-      0%, 100% { transform: translate(-18px, 6px) rotate(-14deg); }
-      45% { transform: translate(0px, 0px) rotate(0deg); }
-      55% { transform: translate(2px, -2px) rotate(2deg); }
-    }
-    @keyframes animClapRight {
-      0%, 100% { transform: translate(18px, 6px) rotate(14deg); }
-      45% { transform: translate(0px, 0px) rotate(0deg); }
-      55% { transform: translate(-2px, -2px) rotate(-2deg); }
-    }
-    @keyframes animImpactPop {
-      0%, 36%, 100% { opacity: 0; transform: scale(0.5); }
-      48% { opacity: 1; transform: scale(1.12); }
-      75% { opacity: 0.4; transform: scale(1.22); }
-    }
-    @keyframes animPatLeftHand {
-      0%, 100% { transform: translateY(-22px) scale(1.04); }
-      45% { transform: translateY(4px) scale(0.96); }
-      60% { transform: translateY(0px) scale(1); }
-    }
-    @keyframes animPatRightHand {
-      0%, 100% { transform: translateY(-22px) scale(1.04); }
-      45% { transform: translateY(4px) scale(0.96); }
-      60% { transform: translateY(0px) scale(1); }
-    }
-    @keyframes animPatLegs {
-      0%, 38%, 100% { transform: translateY(0px); }
-      48% { transform: translateY(4px); }
-    }
-    @keyframes animStompFoot {
-      0%, 100% { transform: translate(6px, -28px) rotate(-24deg); }
-      45% { transform: translate(0px, 4px) rotate(-10deg); }
-      58% { transform: translate(0px, 0px) rotate(-14deg); }
-    }
-    @keyframes animFloorRipple {
-      0%, 38%, 100% { opacity: 0.25; transform: scale(0.88); }
-      50% { opacity: 1; transform: scale(1.08); }
-    }
-
-    .dyn-clap-left {
-      transform-origin: 95px 175px;
-      animation: animClapLeft 0.95s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dyn-clap-right {
-      transform-origin: 125px 185px;
-      animation: animClapRight 0.95s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dyn-clap-sparks {
-      transform-origin: 112px 35px;
-      animation: animImpactPop 0.95s infinite ease-out;
-    }
-    .dyn-pat-left {
-      transform-origin: 75px 45px;
-      animation: animPatLeftHand 0.95s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dyn-pat-right {
-      transform-origin: 145px 45px;
-      animation: animPatRightHand 0.95s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dyn-pat-legs {
-      animation: animPatLegs 0.95s infinite ease-out;
-    }
-    .dyn-pat-sparks {
-      transform-origin: 110px 75px;
-      animation: animImpactPop 0.95s infinite ease-out;
-    }
-    .dyn-stomp-foot {
-      transform-origin: 114px 148px;
-      animation: animStompFoot 0.95s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dyn-stomp-sparks {
-      transform-origin: 105px 185px;
-      animation: animFloorRipple 0.95s infinite ease-out;
-    }
-
-    /* 第二、三、四關：示範到該拍時「手動態的拍一下、背景亮一下」 */
-    @keyframes singleBeatClapLeft {
-      0% { transform: translate(-22px, 6px) rotate(-16deg); }
-      42% { transform: translate(0px, 0px) rotate(0deg); }
-      65% { transform: translate(2px, -2px) rotate(2deg); }
-      100% { transform: translate(0px, 0px) rotate(0deg); }
-    }
-    @keyframes singleBeatClapRight {
-      0% { transform: translate(22px, 6px) rotate(16deg); }
-      42% { transform: translate(0px, 0px) rotate(0deg); }
-      65% { transform: translate(-2px, -2px) rotate(-2deg); }
-      100% { transform: translate(0px, 0px) rotate(0deg); }
-    }
-    @keyframes singleBeatPatHand {
-      0% { transform: translateY(-24px) scale(1.05); }
-      42% { transform: translateY(5px) scale(0.95); }
-      70% { transform: translateY(0px) scale(1); }
-      100% { transform: translateY(0px) scale(1); }
-    }
-    @keyframes singleBeatStompFoot {
-      0% { transform: translate(6px, -30px) rotate(-26deg); }
-      42% { transform: translate(0px, 5px) rotate(-10deg); }
-      70% { transform: translate(0px, 0px) rotate(-14deg); }
-      100% { transform: translate(0px, 0px) rotate(-14deg); }
-    }
-    @keyframes singleBeatSpark {
-      0%, 28% { opacity: 0; transform: scale(0.5); }
-      48% { opacity: 1; transform: scale(1.18); }
-      100% { opacity: 0.25; transform: scale(1); }
-    }
-
-    .play-beat-anim .clap-left-group {
-      transform-origin: 95px 175px;
-      animation: singleBeatClapLeft 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    .play-beat-anim .clap-right-group {
-      transform-origin: 125px 185px;
-      animation: singleBeatClapRight 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    .play-beat-anim .clap-sparks-group {
-      transform-origin: 112px 35px;
-      animation: singleBeatSpark 0.55s ease-out forwards;
-    }
-    .play-beat-anim .pat-left-group {
-      transform-origin: 75px 45px;
-      animation: singleBeatPatHand 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    .play-beat-anim .pat-right-group {
-      transform-origin: 145px 45px;
-      animation: singleBeatPatHand 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    .play-beat-anim .pat-sparks-group {
-      transform-origin: 110px 75px;
-      animation: singleBeatSpark 0.55s ease-out forwards;
-    }
-    .play-beat-anim .stomp-foot-group {
-      transform-origin: 114px 148px;
-      animation: singleBeatStompFoot 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    .play-beat-anim .stomp-sparks-group {
-      transform-origin: 105px 185px;
-      animation: singleBeatSpark 0.55s ease-out forwards;
-    }
-
-    /* 氣功波紋光圈 */
-    @keyframes qiWave {
-      0% { opacity: 0.92; transform: scale(0.86); }
-      100% { opacity: 0; transform: scale(1.24); }
-    }
-    .qi-pulse-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 1.5rem;
-    /* 節拍亮起效果（第一下閃一下、再第二下閃一下） */
-    @keyframes beatFlashPop {
-      0% { transform: scale(1) translateY(0); }
-      35% { transform: scale(1.1) translateY(-8px); }
-      100% { transform: scale(1.05) translateY(-4px); }
+      25% { transform: scale(1.1); }
+      100% { transform: scale(1.06); }
     }
     .beat-lit {
-      animation: beatFlashPop 0.35s ease-out forwards;
       background-color: #FEF08A !important;
-      border-color: #D93829 !important;
-      box-shadow: 0 8px 0 #D93829, 0 0 0 8px rgba(250, 204, 21, 0.72) !important;
+      border-color: #EA580C !important;
+      box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.65), 0 14px 28px rgba(234, 88, 12, 0.35) !important;
+      animation: beatFlashPulse 0.42s ease-out forwards;
+      z-index: 10;
     }
 
-    /* 同動作分組外框（讓學生一眼看出同一個動作連續做幾下） */
-    .action-group-box {
-      background: rgba(255, 255, 255, 0.72);
-      border: 3.5px dashed #F59E0B;
-      border-radius: 2rem;
-      padding: 0.95rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.65rem;
+    /* ================= 手動態拍一下動畫（第二、三、四、五關示範＆點擊用） ================= */
+    @keyframes singleClapLeft {
+      0%   { transform: translateX(0px) rotate(0deg); }
+      30%  { transform: translateX(-16px) rotate(-12deg); }
+      58%  { transform: translateX(7px) rotate(6deg); }
+      100% { transform: translateX(0px) rotate(0deg); }
+    }
+    @keyframes singleClapRight {
+      0%   { transform: translateX(0px) rotate(0deg); }
+      30%  { transform: translateX(16px) rotate(12deg); }
+      58%  { transform: translateX(-7px) rotate(-6deg); }
+      100% { transform: translateX(0px) rotate(0deg); }
+    }
+    @keyframes singlePatHands {
+      0%   { transform: translateY(0px) scale(1); }
+      28%  { transform: translateY(-24px) scale(1.08); }
+      58%  { transform: translateY(7px) scale(0.95); }
+      100% { transform: translateY(0px) scale(1); }
+    }
+    @keyframes singleStompFoot {
+      0%   { transform: translateY(0px) rotate(0deg); }
+      28%  { transform: translateY(-26px) rotate(-14deg); }
+      58%  { transform: translateY(6px) rotate(3deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+    @keyframes singleImpactBurst {
+      0%, 40% { opacity: 0.25; transform: scale(0.8); }
+      62%     { opacity: 1; transform: scale(1.25); }
+      100%    { opacity: 1; transform: scale(1); }
     }
 
-    /* 次數點數圓點指示燈 */
-    .count-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 9999px;
-      background-color: #FDE68A;
-      border: 3px solid #1E293B;
-      transition: transform 0.15s ease, background-color 0.15s ease;
+    .play-beat-anim .clap-hand-left {
+      transform-origin: 85px 150px;
+      animation: singleClapLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .count-dot.dot-lit {
-      background-color: #D93829;
-      transform: scale(1.35);
+    .play-beat-anim .clap-hand-right {
+      transform-origin: 115px 150px;
+      animation: singleClapRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .play-beat-anim .clap-rays {
+      transform-origin: 100px 55px;
+      animation: singleImpactBurst 0.52s ease-out forwards;
+    }
+    .play-beat-anim .pat-hand-left {
+      transform-origin: 50px 105px;
+      animation: singlePatHands 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .play-beat-anim .pat-hand-right {
+      transform-origin: 150px 105px;
+      animation: singlePatHands 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .play-beat-anim .pat-rays {
+      transform-origin: 100px 115px;
+      animation: singleImpactBurst 0.52s ease-out forwards;
+    }
+    .play-beat-anim .stomp-leg {
+      transform-origin: 118px 30px;
+      animation: singleStompFoot 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .play-beat-anim .stomp-rays {
+      transform-origin: 95px 155px;
+      animation: singleImpactBurst 0.52s ease-out forwards;
+    }
+
+    /* ================= 第一關：連續循環動態示範動畫 ================= */
+    @keyframes animClapLeft {
+      0%, 100% { transform: translateX(0px) rotate(0deg); }
+      35%      { transform: translateX(-16px) rotate(-12deg); }
+      60%      { transform: translateX(6px) rotate(5deg); }
+      75%      { transform: translateX(0px) rotate(0deg); }
+    }
+    @keyframes animClapRight {
+      0%, 100% { transform: translateX(0px) rotate(0deg); }
+      35%      { transform: translateX(16px) rotate(12deg); }
+      60%      { transform: translateX(-6px) rotate(-5deg); }
+      75%      { transform: translateX(0px) rotate(0deg); }
+    }
+    @keyframes animImpactPop {
+      0%, 48%  { opacity: 0.15; transform: scale(0.75); }
+      62%      { opacity: 1; transform: scale(1.22); }
+      85%, 100%{ opacity: 0.25; transform: scale(0.9); }
+    }
+
+    @keyframes animPatLeft {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      35%      { transform: translateY(-22px) rotate(-10deg); }
+      60%      { transform: translateY(6px) rotate(4deg); }
+      75%      { transform: translateY(0px) rotate(0deg); }
+    }
+    @keyframes animPatRight {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      35%      { transform: translateY(-22px) rotate(10deg); }
+      60%      { transform: translateY(6px) rotate(-4deg); }
+      75%      { transform: translateY(0px) rotate(0deg); }
+    }
+
+    @keyframes animStompFoot {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      38%      { transform: translateY(-26px) rotate(-14deg); }
+      60%      { transform: translateY(5px) rotate(3deg); }
+      76%      { transform: translateY(0px) rotate(0deg); }
+    }
+    @keyframes animFloorShake {
+      0%, 52%  { opacity: 0.2; transform: scaleX(0.8); }
+      62%      { opacity: 1; transform: scaleX(1.25); }
+      85%, 100%{ opacity: 0.2; transform: scaleX(0.85); }
+    }
+
+    .live-demo-active .clap-hand-left {
+      transform-origin: 85px 150px;
+      animation: animClapLeft 1.15s ease-in-out infinite;
+    }
+    .live-demo-active .clap-hand-right {
+      transform-origin: 115px 150px;
+      animation: animClapRight 1.15s ease-in-out infinite;
+    }
+    .live-demo-active .clap-rays {
+      transform-origin: 100px 55px;
+      animation: animImpactPop 1.15s ease-in-out infinite;
+    }
+
+    .live-demo-active .pat-hand-left {
+      transform-origin: 50px 105px;
+      animation: animPatLeft 1.15s ease-in-out infinite;
+    }
+    .live-demo-active .pat-hand-right {
+      transform-origin: 150px 105px;
+      animation: animPatRight 1.15s ease-in-out infinite;
+    }
+    .live-demo-active .pat-rays {
+      transform-origin: 100px 115px;
+      animation: animImpactPop 1.15s ease-in-out infinite;
+    }
+
+    .live-demo-active .stomp-leg {
+      transform-origin: 118px 30px;
+      animation: animStompFoot 1.15s ease-in-out infinite;
+    }
+    .live-demo-active .stomp-rays {
+      transform-origin: 95px 155px;
+      animation: animFloorShake 1.15s ease-in-out infinite;
+    }
+
+    /* 第五關：影片式跳動節拍游標 */
+    @keyframes pointerBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      45%      { transform: translateY(-14px) scale(1.15); }
+    }
+    .beat-pointer-hop {
+      animation: pointerBounce 0.35s ease-out;
+    }
+
+    /* 第五關：Clap on the Blue 橫向滾動樂譜軌道與判定線動畫 */
+    .rhythm-highway {
+      background: linear-gradient(180deg, #FDE047 0%, #FACC15 50%, #F59E0B 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes starHitBurst {
+      0%   { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      35%  { transform: translate(-50%, -50%) scale(1.45) rotate(22deg); }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    }
+    .star-hit-active {
+      animation: starHitBurst 0.35s ease-out;
+    }
+    @keyframes notePopHit {
+      0%   { transform: translate(-50%, -50%) scale(1); }
+      30%  { transform: translate(-50%, -50%) scale(1.26); filter: brightness(1.18); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    .note-ball-hit {
+      animation: notePopHit 0.35s ease-out;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 全螢幕彩色紙花慶祝畫布 -->
-  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+  <!-- 慶祝彩帶畫布 -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-  <!-- =========================================================
-       頂部工具列（左「📊 學習紀錄」、中「🥋 功夫熊貓武道館地圖」、右「🔄 重新開始」）
-       ========================================================= -->
-  <header class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex items-center justify-between gap-2">
-    <button onclick="openProgressModal()" class="bg-white hover:bg-sky-50 border-2 border-slate-300 shadow-sm rounded-2xl px-3.5 py-2 font-black text-sm sm:text-base text-slate-700 flex items-center gap-1.5 transition-transform active:scale-95">
-      <span>📊</span>
-      <span>學習紀錄</span>
-    </button>
+  <!-- =====================================================================
+       畫面一：首頁垂直武道館闖關地圖（5 大關卡）
+       ===================================================================== -->
+  <div id="view-map" class="flex-1 flex flex-col max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- 頂部標題列 -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <button onclick="openProgressModal()" class="bg-white hover:bg-slate-50 border-2 border-[#74C6F7] text-[#0369A1] font-black px-4 py-2 rounded-xl shadow-sm flex items-center gap-1.5 text-sm sm:text-base transition active:scale-95">
+        <span>📊</span>
+        <span>學習紀錄</span>
+      </button>
 
-    <h1 onclick="backToMap()" class="cursor-pointer text-xl sm:text-3xl font-black text-[#0F172A] tracking-wide text-center flex items-center justify-center gap-2">
-      <span>🥋</span>
-      <span>功夫熊貓武道館地圖</span>
-    </h1>
+      <h1 class="text-xl sm:text-3xl font-black text-[#0F294A] tracking-wide flex items-center gap-2 text-center">
+        <span>🥋</span>
+        <span>功夫熊貓武道館地圖</span>
+      </h1>
 
-    <button onclick="openResetModal()" class="bg-white hover:bg-sky-50 border-2 border-slate-300 shadow-sm rounded-2xl px-3.5 py-2 font-black text-sm sm:text-base text-slate-700 flex items-center gap-1 transition-transform active:scale-95">
-      <span>🔄</span>
-      <span>重新開始</span>
-    </button>
-  </header>
+      <div class="flex items-center gap-2">
+        <button onclick="unlockAllLevelsDirectly()" id="btn-teacher-unlock" class="bg-[#FDE047] hover:bg-amber-300 border-2 border-[#CA8A04] text-[#713F12] font-black px-3 sm:px-4 py-2 rounded-xl shadow-sm flex items-center gap-1.5 text-sm sm:text-base transition active:scale-95" title="老師一鍵解鎖全部五關">
+          <span>🔓</span>
+          <span>解鎖五關</span>
+        </button>
 
-  <!-- 鎖定關卡輕提示橫幅 -->
-  <div id="toast-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#1E293B] text-[#FACC15] border-3 border-[#FACC15] px-5 py-2.5 rounded-2xl font-black text-base sm:text-lg shadow-xl">
-    🔒 請先完成前面的關卡，才能解鎖這一關！
+        <button onclick="openResetModal()" class="bg-white hover:bg-slate-50 border-2 border-[#74C6F7] text-[#0369A1] font-black px-3 sm:px-4 py-2 rounded-xl shadow-sm flex items-center gap-1.5 text-sm sm:text-base transition active:scale-95" title="重新開始">
+          <span class="text-lg">🔄</span>
+          <span class="hidden sm:inline">重新開始</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 中央大圓角漸層垂直闖關畫布（關卡 1 至 5） -->
+    <main class="park-map-canvas flex-1 rounded-3xl relative flex flex-col justify-center items-center py-6 px-4 min-h-[580px]">
+      <div id="vertical-map-track" class="relative w-full max-w-lg flex flex-col justify-between items-center py-4" style="min-height: 520px;">
+        <!-- 由 JavaScript 動態渲染 5 ➔ 4 ➔ 3 ➔ 2 ➔ 1 由下往上垂直闖關路徑 -->
+      </div>
+    </main>
   </div>
 
-  <!-- =========================================================
-       主畫面一：【首頁地圖視圖】（垂直 4 關路徑＋左右交錯白色膠囊標籤）
-       ========================================================= -->
-  <main id="screen-map" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-5 flex flex-col">
-    <div class="map-canvas-bg flex-1 w-full py-12 sm:py-14 px-3 flex flex-col items-center justify-center min-h-[580px]">
-      <!-- 垂直 4 大關卡路徑容器（由上到下渲染 4 -> 1，讓視覺呈由下往上 1 到 4 攀升） -->
-      <div id="vertical-map-track" class="relative w-full max-w-2xl flex flex-col items-center justify-between gap-10 sm:gap-12 py-4">
-        <!-- 由 JS 動態渲染白色垂直粗路徑線與 4 至 1 關卡節點 -->
-      </div>
-    </div>
-  </main>
+  <!-- =====================================================================
+       畫面二：關卡教學舞台（Canva 簡報米白卡片＋雙層暖黃弧形波浪）
+       ===================================================================== -->
+  <div id="view-stage" class="hidden flex-1 flex flex-col max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
+    <div class="canva-slide flex-1 flex flex-col justify-between p-4 sm:p-8">
 
-  <!-- =========================================================
-       主畫面二：【簡報闖關教學舞台】（點擊關卡後進入）
-       ========================================================= -->
-  <main id="screen-stage" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-8">
-    <div class="slide-stage rounded-3xl p-5 sm:p-8">
-      <!-- 簡報頂部暖黃雙層弧形波浪 -->
-      <svg viewBox="0 0 1200 76" preserveAspectRatio="none" class="w-full h-8 sm:h-11 absolute top-0 left-0 pointer-events-none">
-        <path d="M0,0 L1200,0 L1200,32 Q600,82 0,32 Z" fill="#FCE29C" />
-        <path d="M0,0 L1200,0 L1200,20 Q600,66 0,20 Z" fill="#F4BE41" />
+      <!-- 頂部暖黃雙層弧形波浪裝飾（重現簡報第4～6、10～15頁邊框） -->
+      <svg class="absolute top-0 left-0 w-full h-9 sm:h-12 pointer-events-none" viewBox="0 0 1200 90" preserveAspectRatio="none">
+        <path d="M0,0 L1200,0 L1200,26 Q600,88 0,26 Z" fill="#F9D57E" />
+        <path d="M0,0 L1200,0 L1200,14 Q600,66 0,14 Z" fill="#F4BE41" />
       </svg>
 
-      <div class="relative z-10 pt-5 pb-5 space-y-5">
-        <!-- 舞台頂部導覽列：「⬅️ 返回武道館地圖」、目前關卡標題、小題進度點 -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b-3 border-stone-300 pb-3">
-          <button onclick="backToMap()" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-4 py-2 rounded-2xl text-base sm:text-lg flex items-center gap-1.5">
-            <span>⬅️</span>
-            <span>返回武道館地圖</span>
-          </button>
+      <!-- 底部暖黃雙層弧形波浪裝飾 -->
+      <svg class="absolute bottom-0 left-0 w-full h-9 sm:h-12 pointer-events-none" viewBox="0 0 1200 90" preserveAspectRatio="none">
+        <path d="M0,90 L1200,90 L1200,64 Q600,2 0,64 Z" fill="#F9D57E" />
+        <path d="M0,90 L1200,90 L1200,76 Q600,24 0,76 Z" fill="#F4BE41" />
+      </svg>
 
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span id="stage-level-pill" class="bg-[#D93829] text-white border-3 border-[#1E293B] px-4 py-1.5 rounded-2xl font-black text-base sm:text-xl">
-              第一關：🐼 認識動作含義
-            </span>
-            <span id="stage-step-pill" class="bg-white text-[#1E293B] border-3 border-[#1E293B] px-3.5 py-1.5 rounded-2xl font-black text-sm sm:text-base">
-              第 1 / 3 個
-            </span>
+      <!-- 舞台頂部導覽列 -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button onclick="backToMap()" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-4 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5">
+          <span>⬅️</span>
+          <span>返回武道館地圖</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <div id="stage-level-badge" class="bg-[#D93829] text-white border-3 border-[#1E293B] px-4 py-1.5 rounded-full font-black text-base sm:text-xl shadow-sm">
+            第一關
+          </div>
+          <div id="stage-step-pill" class="bg-white border-2 border-[#1E293B] px-3.5 py-1.5 rounded-full font-black text-sm sm:text-base text-[#1E293B]">
+            第 1 / 3 個
           </div>
         </div>
+      </div>
+
+      <!-- 舞台核心互動區 -->
+      <div class="relative z-10 flex-1 flex flex-col justify-center my-4">
 
         <!-- =======================================================
-             【第一關：認識每個動作代表含義】（一次只呈現單一個大圖文卡片）
+             【第一關：認識每個動作代表含義】（動態示範版，每次僅呈現單一個動作）
              ======================================================= -->
-        <div id="mode-level-1" class="hidden space-y-6">
-          <div class="max-w-md mx-auto">
-            <div id="l1-action-card" onclick="triggerLevel1Sound()" class="relative cursor-pointer bg-white border-4 border-[#1E293B] rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-md hover:bg-amber-50/70 transition-colors">
-              <div id="l1-action-svg" class="w-56 h-56 sm:w-64 sm:h-64 my-2"></div>
-              <div id="l1-action-name" class="mt-3 text-4xl sm:text-5xl font-black text-[#1E293B] tracking-wider">
-                拍手
-              </div>
+        <div id="mode-level-1" class="hidden flex flex-col items-center justify-center space-y-5">
+          <div id="l1-card" onclick="playCurrentL1Sound()" class="live-demo-active bg-white border-4 border-[#1E293B] rounded-3xl p-6 sm:p-8 shadow-md cursor-pointer hover:bg-amber-50/70 transition flex flex-col items-center w-full max-w-md">
+            <div id="l1-svg-box" class="w-48 h-48 sm:w-60 sm:h-60 flex items-center justify-center"></div>
+            <div id="l1-title" class="mt-3 text-4xl sm:text-5xl font-black text-[#1E293B] tracking-widest">
+              拍手
+            </div>
+            <div class="mt-3 bg-[#F4BE41] border-2 border-[#1E293B] px-5 py-1.5 rounded-full font-black text-base sm:text-lg text-[#1E293B] flex items-center gap-2">
+              <span>🔊</span>
+              <span>點圖聽聲音</span>
             </div>
           </div>
 
-          <!-- 底部左右導覽控制列 -->
-          <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
-            <button onclick="prevLevel1Action()" id="l1-prev-btn" class="btn-3d bg-white hover:bg-slate-100 text-[#1E293B] font-black px-6 py-4 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <button id="l1-prev-btn" onclick="stepLevel1(-1)" class="btn-3d bg-white hover:bg-slate-100 text-[#1E293B] font-black px-6 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
               <span>⬅️</span>
               <span>上一個</span>
             </button>
 
-            <button onclick="nextOrFinishLevel1()" id="l1-next-btn" class="btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
+            <button id="l1-next-btn" onclick="stepLevel1(1)" class="btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black px-8 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
               <span>下一個</span>
               <span>➡️</span>
             </button>
@@ -427,24 +403,24 @@
         </div>
 
         <!-- =======================================================
-             【第二、三、四關：看圖做動作 -> 公佈答案並示範】
+             【第二、三、四關：節奏組合挑戰】（進入小關卡馬上有示範：手動態拍一下、背景亮一下）
              ======================================================= -->
-        <div id="mode-challenge" class="hidden space-y-5">
-          <!-- 上方題目進度圓圈（1～12題）＋ 隨機換題 -->
+        <div id="mode-challenge" class="hidden space-y-6">
+          <!-- 上方 12 題進度圓圈與隨機出題 -->
           <div class="bg-white/90 border-3 border-[#1E293B] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
-            <div id="challenge-dots-bar" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
-            <button onclick="generateRandomQuestionForCurrentLevel()" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
+            <div id="challenge-dots" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
+            <button onclick="generateRandomChallenge()" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-4 py-2 rounded-xl text-sm sm:text-base flex items-center gap-1.5">
               <span>🎲</span>
               <span>隨機換題</span>
             </button>
           </div>
 
-          <!-- 題目圖片卡片區（動態適應 2～6 拍並排） -->
-          <div id="challenge-beats-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+          <!-- 節奏動作圖卡列（保留原本 1、2、3 白色數字方框） -->
+          <div id="challenge-cards-grid" class="flex flex-wrap items-center justify-center gap-4 sm:gap-6"></div>
 
-          <!-- 課堂控制列（已移除公佈答案，進入小關卡即自動示範） -->
-          <div class="bg-white/90 border-3 border-[#1E293B] rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <button onclick="replayChallengeDemo()" id="challenge-replay-btn" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2">
+          <!-- 控制列：再聽一次示範 ＋ 下一題 -->
+          <div class="bg-white/95 border-3 border-[#1E293B] rounded-2xl p-4 flex flex-wrap items-center justify-center gap-4">
+            <button onclick="playChallengeDemoMeasure()" class="btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2">
               <span>🔊</span>
               <span>再聽一次示範</span>
             </button>
@@ -455,70 +431,175 @@
             </button>
           </div>
         </div>
+
+        <!-- =======================================================
+             【第五關：滾動樂譜軌道挑戰（Clap on the Blue! 動態捲軸風格）】
+             ======================================================= -->
+        <div id="mode-level-5" class="hidden space-y-4">
+          <!-- 簡單版 / 進階版 難度切換列 -->
+          <div class="bg-white/95 border-3 border-[#1E293B] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <button id="l5-diff-easy" onclick="setLevel5Difficulty('easy')" class="btn-3d bg-[#10B981] text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5">
+                <span>🌱</span>
+                <span>簡單版（間隔 3 秒）</span>
+              </button>
+              <button id="l5-diff-advanced" onclick="setLevel5Difficulty('advanced')" class="btn-3d bg-white hover:bg-amber-50 text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5">
+                <span>🔥</span>
+                <span>進階版（連拍節奏）</span>
+              </button>
+              <button id="l5-bgm-btn" onclick="toggleL5Bgm()" class="btn-3d bg-[#FEF08A] hover:bg-amber-200 text-[#1E293B] font-black px-3.5 sm:px-4 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5">
+                <span>🎹</span>
+                <span>卡農鋼琴：開</span>
+              </button>
+            </div>
+            <span id="l5-speed-badge" class="bg-[#FEF08A] border-2 border-[#1E293B] px-3.5 py-1 rounded-full font-black text-sm sm:text-base text-[#1E293B]">
+              🌱 簡單版：每拍間隔 3 秒
+            </span>
+          </div>
+
+          <!-- 回合進度圓圈（Round 1 ~ 8） -->
+          <div class="bg-white/95 border-3 border-[#1E293B] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+            <div id="l5-round-dots" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
+            <div id="l5-round-title-pill" class="bg-sky-100 border-2 border-[#1E293B] px-3.5 py-1 rounded-full font-black text-sm sm:text-base text-[#0369A1]">
+              Round 1
+            </div>
+          </div>
+
+          <!-- 階段提示橫幅 -->
+          <div class="flex justify-center">
+            <div id="l5-phase-banner" class="bg-[#0284C7] text-white border-3 border-[#1E293B] px-6 py-2 rounded-full font-black text-lg sm:text-2xl shadow-sm tracking-wide">
+              ⭐ 圓圈碰到星星線時一起做動作！
+            </div>
+          </div>
+
+          <!-- 仿照截圖《Clap on the Blue!》黃色光芒背景 ＋ 白色五線譜滾動軌道 -->
+          <div onclick="triggerL5ManualHit()" class="rhythm-highway border-4 border-[#1E293B] rounded-3xl py-6 sm:py-8 shadow-inner cursor-pointer select-none">
+            <!-- 背景放射狀光芒裝飾 -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-35" viewBox="0 0 800 300" preserveAspectRatio="none">
+              <polygon points="400,150 0,0 120,0" fill="#FFFFFF" />
+              <polygon points="400,150 260,0 380,0" fill="#FFFFFF" />
+              <polygon points="400,150 520,0 640,0" fill="#FFFFFF" />
+              <polygon points="400,150 740,0 800,0 800,80" fill="#FFFFFF" />
+              <polygon points="400,150 800,220 800,300 680,300" fill="#FFFFFF" />
+              <polygon points="400,150 480,300 340,300" fill="#FFFFFF" />
+              <polygon points="400,150 160,300 20,300" fill="#FFFFFF" />
+              <polygon points="400,150 0,210 0,110" fill="#FFFFFF" />
+            </svg>
+
+            <!-- 白色樂譜捲軸帶 -->
+            <div id="l5-track-lane" class="relative w-full h-56 sm:h-64 bg-white border-y-4 border-[#1E293B] shadow-md flex items-center overflow-hidden">
+              <!-- 中央節拍虛線 -->
+              <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-2 border-dashed border-slate-300 pointer-events-none"></div>
+
+              <!-- 左側音樂譜號裝飾 -->
+              <div class="relative z-10 pl-2 sm:pl-5 pr-2 text-5xl sm:text-7xl font-black text-[#0284C7] pointer-events-none select-none drop-shadow-sm">
+                𝄞
+              </div>
+
+              <!-- 固定判定線（Hit Line）＋ 頂部大星星（比照截圖） -->
+              <div id="l5-hit-zone" style="left: 24%;" class="absolute top-0 bottom-0 -translate-x-1/2 z-20 flex flex-col items-center justify-center pointer-events-none">
+                <div class="h-full w-1.5 border-l-4 border-dotted border-slate-400"></div>
+                <!-- 判定線中央光圈 -->
+                <div id="l5-hit-ring" class="absolute top-1/2 -translate-y-1/2 w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 border-dashed border-[#0284C7]/50 bg-sky-100/30"></div>
+                <!-- 頂部閃耀星星 -->
+                <div id="l5-hit-star" style="top: 8%; left: 50%;" class="absolute text-4xl sm:text-5xl drop-shadow">
+                  ⭐
+                </div>
+              </div>
+
+              <!-- 滾動節拍圓球容器（由 JS requestAnimationFrame 平滑向左捲動） -->
+              <div id="l5-notes-layer" class="absolute inset-0 z-10 pointer-events-none"></div>
+            </div>
+
+            <!-- 底部圖例提示（拍手＝藍球、拍腿＝黃球、跺腳＝紅球） -->
+            <div class="relative z-10 mt-4 px-4 flex flex-wrap items-center justify-center gap-3 sm:gap-6">
+              <div class="bg-white/95 border-2 border-[#1E293B] px-3.5 py-1 rounded-full font-black text-sm sm:text-base flex items-center gap-1.5 shadow-sm">
+                <span class="w-4 h-4 rounded-full bg-[#2998E8] border-2 border-[#1E293B] inline-block"></span>
+                <span>拍手</span>
+              </div>
+              <div class="bg-white/95 border-2 border-[#1E293B] px-3.5 py-1 rounded-full font-black text-sm sm:text-base flex items-center gap-1.5 shadow-sm">
+                <span class="w-4 h-4 rounded-full bg-[#F59E0B] border-2 border-[#1E293B] inline-block"></span>
+                <span>拍腿</span>
+              </div>
+              <div class="bg-white/95 border-2 border-[#1E293B] px-3.5 py-1 rounded-full font-black text-sm sm:text-base flex items-center gap-1.5 shadow-sm">
+                <span class="w-4 h-4 rounded-full bg-[#EF4444] border-2 border-[#1E293B] inline-block"></span>
+                <span>跺腳</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部操作按鈕列 -->
+          <div class="bg-white/95 border-3 border-[#1E293B] rounded-2xl p-4 flex flex-wrap items-center justify-center gap-4">
+            <button onclick="startLevel5RoundPlay()" class="btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black px-7 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
+              <span>🔄</span>
+              <span>再玩一次本回合</span>
+            </button>
+
+            <button onclick="nextOrFinishLevel5()" id="l5-next-btn" class="btn-3d bg-[#D93829] hover:bg-red-600 text-white font-black px-7 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
+              <span>➡️</span>
+              <span>下一回合</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- 簡報底部暖黃雙層弧形波浪 -->
-      <svg viewBox="0 0 1200 76" preserveAspectRatio="none" class="w-full h-8 sm:h-11 absolute bottom-0 left-0 pointer-events-none">
-        <path d="M0,76 L1200,76 L1200,44 Q600,-6 0,44 Z" fill="#FCE29C" />
-        <path d="M0,76 L1200,76 L1200,56 Q600,10 0,56 Z" fill="#F4BE41" />
-      </svg>
+      <!-- 底部保留空間 -->
+      <div class="h-3"></div>
     </div>
-  </main>
+  </div>
 
-  <!-- =========================================================
-       彈窗一：【📊 學習紀錄】4 關通關狀態＋老師專用一鍵解鎖全部關卡
-       ========================================================= -->
-  <div id="progress-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-[#FFFDF9] border-4 border-[#1E293B] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b-3 border-slate-200 pb-3">
-        <h2 class="text-2xl font-black text-[#1E293B] flex items-center gap-2">
-          <span>📊</span>
-          <span>學習紀錄</span>
-        </h2>
-        <button onclick="closeProgressModal()" class="w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 font-black text-lg text-slate-700">✕</button>
+  <!-- =====================================================================
+       彈窗 1：學習紀錄與老師解鎖全部關卡
+       ===================================================================== -->
+  <div id="progress-modal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-[#1E293B] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-black text-[#0F294A]">📊 學習紀錄</h2>
+        <button onclick="closeProgressModal()" class="w-9 h-9 rounded-full bg-slate-200 font-black text-lg">✕</button>
       </div>
-
-      <div id="progress-list" class="space-y-2.5">
-        <!-- 由 JS 動態渲染 1～4 關通關狀態 -->
-      </div>
-
-      <div class="pt-3 flex flex-wrap items-center justify-between gap-2 border-t-3 border-slate-200">
-        <button onclick="unlockAllLevelsForTeacher()" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-4 py-2.5 rounded-2xl text-sm sm:text-base">
+      <div id="progress-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      <div class="pt-2 flex flex-col gap-2">
+        <button onclick="unlockAllLevelsForTeacher()" class="btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black py-2.5 rounded-xl text-base">
           🔓 老師專用：解鎖全部關卡
         </button>
-        <button onclick="closeProgressModal()" class="btn-3d bg-[#10B981] text-[#1E293B] font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base">
-          關閉
+        <button onclick="closeProgressModal()" class="btn-3d bg-slate-100 text-[#1E293B] font-black py-2.5 rounded-xl text-base">
+          關閉視窗
         </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       彈窗二：【🔄 重新開始確認】替代原生 confirm()
-       ========================================================= -->
-  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-[#FFFDF9] border-4 border-[#1E293B] rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
-      <div class="text-4xl">🔄</div>
-      <h2 class="text-2xl font-black text-[#1E293B]">確定要重新開始嗎？</h2>
-      <div class="flex justify-center gap-3 pt-2">
-        <button onclick="closeResetModal()" class="btn-3d bg-white text-[#1E293B] font-black px-5 py-2.5 rounded-2xl text-base">
+  <!-- =====================================================================
+       彈窗 2：重新開始確認（不使用原生 confirm）
+       ===================================================================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-[#1E293B] rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4">
+      <div class="text-5xl">🐼</div>
+      <h2 class="text-2xl font-black text-[#0F294A]">要重新開始闖關嗎？</h2>
+      <p class="text-slate-600 font-bold">重新開始後，熊貓會回到第 1 關起點喔！</p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 btn-3d bg-slate-100 font-black py-3 rounded-xl text-lg">
           取消
         </button>
-        <button onclick="executeResetAll()" class="btn-3d bg-[#D93829] text-white font-black px-5 py-2.5 rounded-2xl text-base">
-          確定重置
+        <button onclick="confirmResetAll()" class="flex-1 btn-3d bg-[#D93829] text-white font-black py-3 rounded-xl text-lg">
+          確定重來
         </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       彈窗三：【🏆 神龍大俠獎章】第四關全通關慶祝彈窗
-       ========================================================= -->
-  <div id="medal-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
-    <div class="slide-stage rounded-3xl max-w-md w-full p-6 sm:p-8 text-center">
-      <svg viewBox="0 0 1200 76" preserveAspectRatio="none" class="w-full h-8 absolute top-0 left-0 pointer-events-none">
-        <path d="M0,0 L1200,0 L1200,32 Q600,82 0,32 Z" fill="#FCE29C" />
-        <path d="M0,0 L1200,0 L1200,20 Q600,66 0,20 Z" fill="#F4BE41" />
+  <!-- =====================================================================
+       彈窗 3：神龍大俠通關獎章
+       ===================================================================== -->
+  <div id="medal-modal" class="hidden fixed inset-0 bg-slate-900/70 z-40 flex items-center justify-center p-4">
+    <div class="canva-slide max-w-md w-full p-7 text-center space-y-5">
+      <svg class="absolute top-0 left-0 w-full h-10 pointer-events-none" viewBox="0 0 1200 90" preserveAspectRatio="none">
+        <path d="M0,0 L1200,0 L1200,26 Q600,88 0,26 Z" fill="#F9D57E" />
+        <path d="M0,0 L1200,0 L1200,14 Q600,66 0,14 Z" fill="#F4BE41" />
+      </svg>
+      <svg class="absolute bottom-0 left-0 w-full h-10 pointer-events-none" viewBox="0 0 1200 90" preserveAspectRatio="none">
+        <path d="M0,90 L1200,90 L1200,64 Q600,2 0,64 Z" fill="#F9D57E" />
+        <path d="M0,90 L1200,90 L1200,76 Q600,24 0,76 Z" fill="#F4BE41" />
       </svg>
 
       <div class="relative z-10 pt-5 pb-5 space-y-4">
@@ -526,224 +607,36 @@
           🐼
         </div>
         <div class="inline-block bg-[#D93829] text-white font-black px-4 py-1 rounded-full border-2 border-[#1E293B] text-sm">
-          四大關卡全部過關
+          五大關卡全部過關
         </div>
         <h2 class="text-3xl font-black text-[#1E293B]">
           神龍大俠獎章
         </h2>
-        <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-          <button onclick="closeMedalModalAndMap()" class="btn-3d bg-[#10B981] text-[#1E293B] font-black px-6 py-3 rounded-2xl text-lg">
-            🗺️ 返回武道館地圖
-          </button>
-          <button onclick="closeMedalAndReset()" class="btn-3d bg-white text-[#1E293B] font-black px-6 py-3 rounded-2xl text-lg">
-            🔄 重新挑戰
-          </button>
+        <div class="flex justify-center gap-3 text-4xl">
+          <span>⭐</span><span>⭐</span><span>⭐</span>
         </div>
+        <button onclick="closeMedalAndReturnMap()" class="w-full btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black py-3.5 rounded-2xl text-xl">
+          回到武道館地圖
+        </button>
       </div>
-
-      <svg viewBox="0 0 1200 76" preserveAspectRatio="none" class="w-full h-8 absolute bottom-0 left-0 pointer-events-none">
-        <path d="M0,76 L1200,76 L1200,44 Q600,-6 0,44 Z" fill="#FCE29C" />
-        <path d="M0,76 L1200,76 L1200,56 Q600,10 0,56 Z" fill="#F4BE41" />
-      </svg>
     </div>
   </div>
 
   <script>
     /* ==========================================================================
-       1. 三款手繪卡通純部位插畫 SVG（無人物頭身干擾，帶有白色節拍數字方框）
-          - animated = true 時啟用第一關專屬連續動態示範動畫
+       1. Web Audio API 擬真身體打擊樂音效合成器（拍手、拍腿、跺腳、鼓點提示）
        ========================================================================== */
-    function getActionCartoonSVG(type, beatNumber = null, animated = false) {
-      if (type === 'clap') {
-        const badgeHtml = beatNumber !== null
-          ? `<g transform="translate(110, 168)">
-               <rect x="-24" y="-22" width="48" height="44" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
-               <text x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#1E293B">${beatNumber}</text>
-             </g>`
-          : '';
-        return `
-          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm">
-            <!-- 粉紅放射狀拍擊短線 -->
-            <g class="clap-sparks-group ${animated ? 'dyn-clap-sparks' : ''}" stroke="#EC4899" stroke-width="4.2" stroke-linecap="round">
-              <line x1="88" y1="34" x2="82" y2="17" />
-              <line x1="112" y1="30" x2="112" y2="11" />
-              <line x1="136" y1="34" x2="142" y2="17" />
-              <line x1="63" y1="54" x2="48" y2="41" />
-              <line x1="161" y1="54" x2="176" y2="41" />
-            </g>
+    let audioCtx = null;
 
-            <!-- 後方左手掌（清楚畫出大拇指＋四指共5根手指＋白色指甲） -->
-            <g class="clap-left-group ${animated ? 'dyn-clap-left' : ''}">
-              <path d="M62 184 L66 136
-                       L46 105 C42 98 51 92 56 99 L72 120
-                       L67 71 C67 62 78 62 79 71 L83 110
-                       L86 61 C87 52 98 52 98 61 L98 108
-                       L104 67 C105 58 116 59 115 68 L111 112
-                       L121 81 C124 73 134 77 131 85 L118 132
-                       L110 184 Z"
-                    fill="#E3B18A" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round" />
-              <g fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4">
-                <ellipse cx="50" cy="100" rx="3" ry="4" transform="rotate(-32 50 100)" />
-                <ellipse cx="73" cy="68" rx="3.2" ry="4.5" />
-                <ellipse cx="92" cy="59" rx="3.2" ry="4.5" />
-                <ellipse cx="110" cy="65" rx="3.2" ry="4.5" />
-                <ellipse cx="126" cy="79" rx="2.8" ry="4" transform="rotate(18 126 79)" />
-              </g>
-            </g>
-
-            <!-- 前方右手掌（清楚畫出大拇指＋四指共5根手指＋白色指甲） -->
-            <g class="clap-right-group ${animated ? 'dyn-clap-right' : ''}">
-              <path d="M86 196 L94 146
-                       L74 115 C70 108 79 102 84 109 L101 131
-                       L98 77 C98 68 109 68 110 77 L113 118
-                       L118 67 C119 58 130 59 130 68 L128 116
-                       L136 73 C138 64 149 66 147 75 L141 120
-                       L153 89 C156 81 166 85 163 93 L146 144
-                       L136 196 Z"
-                    fill="#F7C9A6" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round" />
-              <g fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4">
-                <ellipse cx="78" cy="110" rx="3" ry="4" transform="rotate(-32 78 110)" />
-                <ellipse cx="104" cy="74" rx="3.2" ry="4.5" />
-                <ellipse cx="124" cy="65" rx="3.2" ry="4.5" />
-                <ellipse cx="142" cy="71" rx="3.2" ry="4.5" />
-                <ellipse cx="158" cy="87" rx="2.8" ry="4" transform="rotate(18 158 87)" />
-              </g>
-              <!-- 掌心動態線 -->
-              <path d="M102 146 Q116 140 130 148" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" />
-            </g>
-            ${badgeHtml}
-          </svg>
-        `;
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
       }
-
-      if (type === 'pat') {
-        const badgeHtml = beatNumber !== null
-          ? `<g transform="translate(110, 142)">
-               <rect x="-24" y="-22" width="48" height="44" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
-               <text x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#1E293B">${beatNumber}</text>
-             </g>`
-          : '';
-        return `
-          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm">
-            <!-- 正面對稱雙腿棕色長褲特寫（大腿 -> 膝蓋 -> 褲管） -->
-            <g class="${animated ? 'dyn-pat-legs' : ''}">
-              <path d="M52 28 L104 28 L102 162 L58 162 Z"
-                    fill="#A67C52" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round" />
-              <path d="M116 28 L168 28 L162 162 L118 162 Z"
-                    fill="#A67C52" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round" />
-
-              <!-- 膝蓋微彎立體線條與褲腳反摺 -->
-              <path d="M64 112 Q80 105 96 112 M124 112 Q140 105 156 112" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
-              <line x1="58" y1="150" x2="102" y2="150" stroke="#1E293B" stroke-width="3" />
-              <line x1="118" y1="150" x2="162" y2="150" stroke="#1E293B" stroke-width="3" />
-
-              <!-- 正面左右兩隻藍白運動鞋 -->
-              <g>
-                <path d="M58 162 L102 162 L105 188 L46 188 C42 188 42 176 58 162 Z"
-                      fill="#6495ED" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round" />
-                <path d="M52 179 Q76 173 102 179 L104 188 L48 188 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.8" />
-                <rect x="44" y="187" width="63" height="8" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
-              </g>
-              <g>
-                <path d="M118 162 L162 162 C178 176 178 188 174 188 L115 188 Z"
-                      fill="#6495ED" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round" />
-                <path d="M118 179 Q144 173 168 179 L172 188 L116 188 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.8" />
-                <rect x="113" y="187" width="63" height="8" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
-              </g>
-            </g>
-
-            <!-- 粉紅拍擊動態線 -->
-            <g class="pat-sparks-group ${animated ? 'dyn-pat-sparks' : ''}" stroke="#EC4899" stroke-width="4" stroke-linecap="round">
-              <line x1="46" y1="62" x2="32" y2="52" />
-              <line x1="44" y1="84" x2="28" y2="84" />
-              <line x1="174" y1="62" x2="188" y2="52" />
-              <line x1="176" y1="84" x2="192" y2="84" />
-            </g>
-
-            <!-- 左手五指張開由上往下按壓左大腿正面 -->
-            <g class="pat-left-group ${animated ? 'dyn-pat-left' : ''}">
-              <path d="M62 16 L88 16 L90 48
-                       L101 66 C104 71 98 76 94 71 L86 58
-                       L91 84 C92 90 85 91 84 85 L80 62
-                       L79 88 C79 94 72 94 72 88 L73 62
-                       L67 86 C66 92 59 90 60 84 L65 60
-                       L56 78 C53 83 47 80 50 74 L60 50 Z"
-                    fill="#F7C9A6" stroke="#1E293B" stroke-width="3" stroke-linejoin="round" />
-              <g fill="#FFFFFF" stroke="#1E293B" stroke-width="1">
-                <circle cx="53" cy="76" r="2.2" />
-                <circle cx="64" cy="86" r="2.2" />
-                <circle cx="75.5" cy="89" r="2.2" />
-                <circle cx="87.5" cy="85" r="2.2" />
-                <circle cx="98" cy="69" r="2" />
-              </g>
-            </g>
-
-            <!-- 右手五指張開由上往下按壓右大腿正面 -->
-            <g class="pat-right-group ${animated ? 'dyn-pat-right' : ''}">
-              <path d="M132 16 L158 16 L160 50
-                       L170 74 C173 80 167 83 164 78 L155 60
-                       L160 84 C161 90 154 92 153 86 L147 62
-                       L148 88 C148 94 141 94 141 88 L140 62
-                       L136 85 C135 91 128 90 129 84 L134 58
-                       L126 71 C122 76 116 71 119 66 L130 48 Z"
-                    fill="#F7C9A6" stroke="#1E293B" stroke-width="3" stroke-linejoin="round" />
-              <g fill="#FFFFFF" stroke="#1E293B" stroke-width="1">
-                <circle cx="167" cy="76" r="2.2" />
-                <circle cx="156" cy="86" r="2.2" />
-                <circle cx="144.5" cy="89" r="2.2" />
-                <circle cx="132.5" cy="85" r="2.2" />
-                <circle cx="122" cy="69" r="2" />
-              </g>
-            </g>
-            ${badgeHtml}
-          </svg>
-        `;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
-
-      // stomp：藍色直筒長褲＋紅白相間運動鞋微微斜傾重踩地板＋震動波紋（呈現跺腳動態）
-      const badgeHtml = beatNumber !== null
-        ? `<g transform="translate(132, 74)">
-             <rect x="-24" y="-22" width="48" height="44" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
-             <text x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#1E293B">${beatNumber}</text>
-           </g>`
-        : '';
-      return `
-        <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm">
-          <!-- 地板基準與踩踏震動波紋 -->
-          <g class="stomp-sparks-group ${animated ? 'dyn-stomp-sparks' : ''}" stroke="#1E293B" stroke-width="3.8" stroke-linecap="round" fill="none">
-            <path d="M40 162 Q28 173 39 183" />
-            <path d="M29 154 Q13 173 28 191" />
-            <line x1="48" y1="196" x2="26" y2="206" />
-            <line x1="158" y1="193" x2="180" y2="203" />
-            <path d="M62 200 Q106 206 150 200" stroke="#94A3B8" stroke-width="3" />
-          </g>
-
-          <!-- 向下重踩的粉紅動態速度線 -->
-          <g class="stomp-sparks-group ${animated ? 'dyn-stomp-sparks' : ''}" stroke="#EC4899" stroke-width="3.8" stroke-linecap="round">
-            <line x1="78" y1="88" x2="73" y2="112" />
-            <line x1="64" y1="98" x2="59" y2="120" />
-          </g>
-
-          <!-- 整隻腳踝與鞋子稍微斜斜的（逆時針微傾 -14 度），呈現抬起往下跺腳的動態樣子 -->
-          <g class="stomp-foot-group ${animated ? 'dyn-stomp-foot' : ''}" transform="rotate(-14 114 148)">
-            <!-- 藍色直筒長褲側視特寫 -->
-            <path d="M96 24 L144 24 L144 152 L96 152 Z"
-                  fill="#2B7A9E" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round" />
-            <line x1="96" y1="138" x2="144" y2="138" stroke="#1E293B" stroke-width="3.2" />
-            <line x1="120" y1="42" x2="120" y2="128" stroke="#1B5672" stroke-width="3" stroke-linecap="round" />
-
-            <!-- 紅白相間運動鞋 -->
-            <path d="M146 150 L146 182 L60 182 C52 182 50 171 60 165 L100 150 Z"
-                  fill="#D93829" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round" />
-            <path d="M60 166 C70 164 80 169 80 182 L60 182 C52 182 52 170 60 166 Z"
-                  fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2" />
-            <rect x="54" y="181" width="94" height="11" rx="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.8" />
-            <line x1="90" y1="154" x2="96" y2="163" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
-            <line x1="102" y1="151" x2="108" y2="160" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
-          </g>
-          ${badgeHtml}
-        </svg>
-      `;
+      return audioCtx;
     }
 
     const ACTION_LABELS = {
@@ -752,148 +645,234 @@
       stomp: '跺腳'
     };
 
-    /* ==========================================================================
-       2. 可愛功夫熊貓角色圖示 SVG（站立在目前可挑戰的最高關卡上方）
-       ========================================================================== */
-    const PANDA_AVATAR_SVG = `
-      <svg viewBox="0 0 100 100" class="w-14 h-14">
-        <circle cx="24" cy="26" r="13" fill="#1E293B" />
-        <circle cx="76" cy="26" r="13" fill="#1E293B" />
-        <ellipse cx="50" cy="54" rx="36" ry="32" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" />
-        <path d="M16 41 Q50 33 84 41 L82 48 Q50 40 18 48 Z" fill="#D93829" stroke="#1E293B" stroke-width="2.5" />
-        <ellipse cx="36" cy="56" rx="9" ry="11" transform="rotate(-18 36 56)" fill="#1E293B" />
-        <ellipse cx="64" cy="56" rx="9" ry="11" transform="rotate(18 64 56)" fill="#1E293B" />
-        <circle cx="38" cy="54" r="3.5" fill="#FFFFFF" />
-        <circle cx="62" cy="54" r="3.5" fill="#FFFFFF" />
-        <circle cx="39" cy="53" r="1.5" fill="#1E293B" />
-        <circle cx="61" cy="53" r="1.5" fill="#1E293B" />
-        <ellipse cx="26" cy="66" rx="5" ry="3" fill="#F472B6" opacity="0.75" />
-        <ellipse cx="74" cy="66" rx="5" ry="3" fill="#F472B6" opacity="0.75" />
-        <ellipse cx="50" cy="64" rx="5.5" ry="3.8" fill="#1E293B" />
-        <path d="M43 71 Q50 77 57 71" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
-      </svg>
-    `;
+    function playBodyPercussion(type) {
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime;
 
-    /* ==========================================================================
-       3. Web Audio API 真實身體打擊樂音效合成器（無需外部音檔）
-       ========================================================================== */
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
+      if (type === 'clap') {
+        // 清脆雙手合掌聲
+        const bufferSize = ctx.sampleRate * 0.16;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.032));
         }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1350, now);
+        filter.Q.setValueAtTime(1.4, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.95, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+      } else if (type === 'pat') {
+        // 中低頻拍大腿聲
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.13);
+
+        gain.gain.setValueAtTime(0.85, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      } else if (type === 'stomp') {
+        // 渾厚重踩跺腳聲
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(130, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.24);
+
+        gain.gain.setValueAtTime(1.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
       }
     }
 
-    function playBodyPercussion(type) {
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-
-        if (type === 'clap') {
-          // 清脆高頻雙層濾波白噪音擊掌聲
-          [0, 0.016].forEach(offset => {
-            const bufferSize = Math.floor(audioCtx.sampleRate * 0.14);
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.032));
-            }
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
-
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(1450, now + offset);
-            filter.Q.setValueAtTime(1.3, now + offset);
-
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(0.92, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.13);
-
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            noise.start(now + offset);
-          });
-        } else if (type === 'pat') {
-          // 溫暖中低頻共鳴拍擊聲
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(215, now);
-          osc.frequency.exponentialRampToValueAtTime(72, now + 0.16);
-
-          gain.gain.setValueAtTime(0.95, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.19);
-        } else if (type === 'stomp') {
-          // 厚實低頻大鼓重踏聲
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(138, now);
-          osc.frequency.exponentialRampToValueAtTime(36, now + 0.28);
-
-          gain.gain.setValueAtTime(1.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.31);
-        }
-      } catch (e) {}
+    function playCueTick(isAccent = false) {
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isAccent ? 880 : 660, now);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
     }
 
     function playVictoryGong() {
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        [261.63, 293.66, 329.63, 392.0, 523.25].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-          gain.gain.setValueAtTime(0.36, now + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.08 + 0.75);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.08);
-          osc.stop(now + idx * 0.08 + 0.78);
-        });
-      } catch (e) {}
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.25, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.46);
+      });
     }
 
     /* ==========================================================================
-       4. 4 大關卡資料定義與首頁地圖渲染（由下往上 1、2、3、4 排列，左右交錯標籤）
+       2. 純部位特寫卡通插畫（拍手、拍腿、跺腳）
+       ========================================================================== */
+    function getActionCartoonSVG(type, beatNumber) {
+      const badgeHTML = beatNumber ? `
+        <g transform="translate(86, 132)">
+          <rect x="0" y="0" width="28" height="28" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
+          <text x="14" y="20" text-anchor="middle" font-size="18" font-weight="900" fill="#1E293B">${beatNumber}</text>
+        </g>
+      ` : '';
+
+      if (type === 'clap') {
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
+            <!-- 粉紅色拍手聲波線 -->
+            <g class="clap-rays" stroke="#EC4899" stroke-width="4.5" stroke-linecap="round">
+              <line x1="62" y1="62" x2="50" y2="50" />
+              <line x1="80" y1="50" x2="74" y2="34" />
+              <line x1="100" y1="46" x2="100" y2="28" />
+              <line x1="120" y1="50" x2="126" y2="34" />
+              <line x1="138" y1="62" x2="150" y2="50" />
+            </g>
+            <!-- 後方左手 -->
+            <g class="clap-hand-left" transform="translate(-8, -4) rotate(-8 100 120)">
+              <path d="M68 168 L68 124 L54 102 C51 97 56 91 62 95 L72 108 L72 72 C72 66 80 66 80 72 L80 100 L84 64 C84 58 92 58 92 64 L92 100 L96 68 C96 62 104 62 104 68 L104 104 L108 78 C108 72 115 73 115 79 L112 132 L106 168 Z"
+                    fill="#E5A97C" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+            </g>
+            <!-- 前方右手 -->
+            <g class="clap-hand-right" transform="translate(8, 2) rotate(6 100 120)">
+              <path d="M76 172 L76 128 L62 106 C59 101 64 95 70 99 L80 112 L80 74 C80 68 88 68 88 74 L88 104 L92 66 C92 60 100 60 100 66 L100 104 L104 70 C104 64 112 64 112 70 L112 108 L116 82 C116 76 123 77 123 83 L120 136 L114 172 Z"
+                    fill="#F5C29B" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+              <rect x="82" y="71" width="4" height="5" rx="2" fill="#FFFFFF" />
+              <rect x="94" y="63" width="4" height="5" rx="2" fill="#FFFFFF" />
+              <rect x="106" y="67" width="4" height="5" rx="2" fill="#FFFFFF" />
+            </g>
+            ${badgeHTML}
+          </svg>
+        `;
+      }
+
+      if (type === 'pat') {
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
+            <!-- 彎著腿姿勢（側面半蹲／坐姿彎曲膝蓋：腰臀 -> 大腿前伸 -> 膝蓋彎曲 -> 小腿向下 -> 藍白運動鞋） -->
+            <g>
+              <!-- 後方另一隻腳（增加立體感） -->
+              <path d="M58 66 L118 88 C128 92 132 100 130 112 L124 156 L102 156 L106 112 L52 94 Z"
+                    fill="#8A5F3E" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round" />
+              <path d="M100 156 L126 156 L134 168 L98 168 Z"
+                    fill="#0284C7" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round" />
+
+              <!-- 前方主要彎曲的腿（棕色長褲：大腿橫向往前伸、膝蓋明顯彎曲向下） -->
+              <path d="M44 58 L128 84 C142 88 148 98 145 114 L138 160 L110 160 L116 114 L40 92 Z"
+                    fill="#A47551" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+              <!-- 膝蓋彎曲折線與大腿輪廓線 -->
+              <path d="M122 96 Q132 104 128 118" fill="none" stroke="#7C5335" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M72 78 Q88 83 104 88" fill="none" stroke="#7C5335" stroke-width="3" stroke-linecap="round" />
+
+              <!-- 前腳藍白運動鞋 -->
+              <path d="M110 160 L138 160 L156 170 C160 173 158 178 152 178 L108 178 Z"
+                    fill="#38BDF8" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+              <rect x="106" y="175" width="54" height="7" rx="3.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
+            </g>
+
+            <!-- 拍大腿上方聲波線 -->
+            <g class="pat-rays" stroke="#EC4899" stroke-width="4" stroke-linecap="round">
+              <line x1="78" y1="68" x2="70" y2="54" />
+              <line x1="96" y1="66" x2="96" y2="50" />
+              <line x1="114" y1="70" x2="122" y2="56" />
+            </g>
+
+            <!-- 雙手往下拍打彎曲的大腿（左手在後略錯開、右手在前清晰拍擊大腿面） -->
+            <g class="pat-hand-left">
+              <path d="M62 34 L82 64 L96 72 C100 75 97 81 92 79 L80 74 L92 92 C95 96 89 100 86 96 L74 80 L84 98 C87 102 81 106 78 102 L66 84 L74 100 C77 104 71 108 68 104 L54 80 L48 44 Z"
+                    fill="#E5A97C" stroke="#1E293B" stroke-width="3.6" stroke-linejoin="round" />
+            </g>
+
+            <g class="pat-hand-right">
+              <path d="M76 30 L96 60 L110 68 C114 71 111 77 106 75 L94 70 L106 88 C109 92 103 96 100 92 L88 76 L98 94 C101 98 95 102 92 98 L80 80 L88 96 C91 100 85 104 82 100 L68 76 L62 40 Z"
+                    fill="#F5C29B" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round" />
+            </g>
+            ${badgeHTML}
+          </svg>
+        `;
+      }
+
+      // 跺腳（stomp）：斜斜抬起往下重踩的紅白運動鞋
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
+          <!-- 地板線與重踩震動波紋 -->
+          <g class="stomp-rays">
+            <line x1="34" y1="176" x2="166" y2="176" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+            <path d="M42 162 Q34 168 42 174" fill="none" stroke="#EC4899" stroke-width="4" stroke-linecap="round" />
+            <path d="M158 162 Q166 168 158 174" fill="none" stroke="#EC4899" stroke-width="4" stroke-linecap="round" />
+            <line x1="68" y1="150" x2="58" y2="140" stroke="#EC4899" stroke-width="4" stroke-linecap="round" />
+            <line x1="138" y1="150" x2="148" y2="140" stroke="#EC4899" stroke-width="4" stroke-linecap="round" />
+          </g>
+
+          <!-- 斜傾抬起往下跺腳的褲管與紅白運動鞋 -->
+          <g class="stomp-leg" transform="rotate(-14 105 115)">
+            <!-- 藍色長褲管 -->
+            <path d="M88 26 L136 26 L132 114 L84 114 Z"
+                  fill="#2563EB" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+            <!-- 白色襪口 -->
+            <rect x="86" y="112" width="44" height="12" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
+            <!-- 紅色高筒運動鞋身 -->
+            <path d="M84 122 L132 122 L136 146 L56 148 C48 148 48 134 62 130 L84 124 Z"
+                  fill="#EF4444" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+            <!-- 白色鞋頭與鞋帶 -->
+            <path d="M56 148 C48 148 48 136 60 132 L68 148 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" />
+            <line x1="82" y1="126" x2="94" y2="132" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="74" y1="131" x2="86" y2="137" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+            <!-- 白色厚鞋底 -->
+            <rect x="48" y="147" width="90" height="11" rx="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" />
+          </g>
+          ${badgeHTML}
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       3. 五大關卡資料結構與每關 12 題題庫
        ========================================================================== */
     const LEVELS_DATA = [
       {
         id: 1,
         numText: '第一關',
-        side: 'right',
-        label: '🐼 認識動作含義',
-        fixedQuestions: []
+        label: '認識動作含義',
+        side: 'right'
       },
       {
         id: 2,
         numText: '第二關',
+        label: '單一動作 2～4 次',
         side: 'left',
-        label: '🦢 單一動作 2～4 次',
-        // 第二關 12 道題目：每次只出現 1 種動作，重複 2～4 次（完整涵蓋三種動作 × 2/3/4 次組合）
         fixedQuestions: [
           ['clap', 'clap'],
           ['pat', 'pat'],
@@ -906,19 +885,18 @@
           ['stomp', 'stomp', 'stomp', 'stomp'],
           ['clap', 'clap', 'clap'],
           ['pat', 'pat', 'pat', 'pat'],
-          ['stomp', 'stomp', 'stomp']
+          ['stomp', 'stomp']
         ]
       },
       {
         id: 3,
         numText: '第三關',
+        label: '兩個動作各 1～2 次',
         side: 'right',
-        label: '🐯 兩個動作各 1～2 次',
-        // 第三關 12 道完全不同的題目：包含 2 種不同動作，各自出現 1 次或 2 次
         fixedQuestions: [
           ['clap', 'pat'],
           ['pat', 'stomp'],
-          ['stomp', 'clap'],
+          ['clap', 'stomp'],
           ['clap', 'clap', 'pat'],
           ['pat', 'pat', 'stomp'],
           ['stomp', 'stomp', 'clap'],
@@ -927,111 +905,205 @@
           ['stomp', 'clap', 'clap'],
           ['clap', 'clap', 'pat', 'pat'],
           ['pat', 'pat', 'stomp', 'stomp'],
-          ['stomp', 'clap', 'stomp', 'clap']
+          ['stomp', 'stomp', 'clap', 'clap']
         ]
       },
       {
         id: 4,
         numText: '第四關',
+        label: '三個動作次數不限',
         side: 'left',
-        label: '🐉 三個動作次數不限',
-        // 第四關 12 道完全不同的題目：同時包含拍手、拍腿、跺腳全部 3 種動作（3～6 拍）
         fixedQuestions: [
           ['clap', 'pat', 'stomp'],
-          ['stomp', 'pat', 'clap'],
-          ['clap', 'pat', 'stomp', 'clap'],
-          ['pat', 'pat', 'stomp', 'clap'],
-          ['stomp', 'stomp', 'pat', 'clap'],
           ['clap', 'clap', 'pat', 'stomp'],
-          ['clap', 'pat', 'stomp', 'pat', 'clap'],
-          ['stomp', 'pat', 'clap', 'stomp', 'clap'],
+          ['pat', 'pat', 'clap', 'stomp'],
+          ['stomp', 'stomp', 'pat', 'clap'],
+          ['clap', 'pat', 'pat', 'stomp'],
+          ['clap', 'pat', 'stomp', 'stomp'],
           ['clap', 'clap', 'pat', 'pat', 'stomp'],
-          ['stomp', 'stomp', 'pat', 'clap', 'clap'],
-          ['clap', 'pat', 'stomp', 'clap', 'pat', 'stomp'],
-          ['stomp', 'stomp', 'pat', 'pat', 'clap', 'clap']
+          ['pat', 'stomp', 'stomp', 'clap', 'clap'],
+          ['stomp', 'clap', 'pat', 'pat', 'stomp'],
+          ['clap', 'stomp', 'pat', 'clap'],
+          ['pat', 'clap', 'stomp', 'pat', 'stomp'],
+          ['clap', 'clap', 'pat', 'pat', 'stomp', 'stomp']
+        ]
+      },
+      {
+        id: 5,
+        numText: '第五關',
+        label: '滾動節拍挑戰',
+        side: 'right'
+      }
+    ];
+
+    /* 第五關：仿照《Clap on the Blue!》8 個漸進滾動樂譜回合（含緊湊連拍與休止空拍） */
+    const LEVEL_5_ROUNDS = [
+      {
+        title: 'Round 1',
+        speedTag: '🐢 慢速暖身',
+        pxPerSec: 210,
+        // beatsOffset 代表在軌道上的拍點位置（間隔拉大即代表空拍停頓，比照截圖第3與第4顆球的距離）
+        notes: [
+          { type: 'clap', beat: 0 },
+          { type: 'clap', beat: 1 },
+          { type: 'clap', beat: 2 },
+          { type: 'clap', beat: 3.6 }
+        ]
+      },
+      {
+        title: 'Round 2',
+        speedTag: '🐢 慢速暖身',
+        pxPerSec: 220,
+        notes: [
+          { type: 'pat', beat: 0 },
+          { type: 'pat', beat: 1 },
+          { type: 'clap', beat: 2 },
+          { type: 'clap', beat: 3.5 }
+        ]
+      },
+      {
+        title: 'Round 3',
+        speedTag: '🚶 中速節奏',
+        pxPerSec: 245,
+        notes: [
+          { type: 'stomp', beat: 0 },
+          { type: 'stomp', beat: 1 },
+          { type: 'clap', beat: 2.2 },
+          { type: 'clap', beat: 3.2 }
+        ]
+      },
+      {
+        title: 'Round 4',
+        speedTag: '🚶 中速節奏',
+        pxPerSec: 255,
+        notes: [
+          { type: 'clap', beat: 0 },
+          { type: 'pat', beat: 1 },
+          { type: 'stomp', beat: 2 },
+          { type: 'clap', beat: 3.5 }
+        ]
+      },
+      {
+        title: 'Round 5',
+        speedTag: '🏃 輕快節奏',
+        pxPerSec: 275,
+        notes: [
+          { type: 'clap', beat: 0 },
+          { type: 'clap', beat: 0.85 },
+          { type: 'pat', beat: 2 },
+          { type: 'stomp', beat: 3 }
+        ]
+      },
+      {
+        title: 'Round 6',
+        speedTag: '🏃 輕快節奏',
+        pxPerSec: 290,
+        notes: [
+          { type: 'stomp', beat: 0 },
+          { type: 'pat', beat: 1 },
+          { type: 'clap', beat: 2 },
+          { type: 'clap', beat: 2.85 },
+          { type: 'stomp', beat: 4 }
+        ]
+      },
+      {
+        title: 'Round 7',
+        speedTag: '⚡ 高手挑戰',
+        pxPerSec: 310,
+        notes: [
+          { type: 'pat', beat: 0 },
+          { type: 'pat', beat: 0.85 },
+          { type: 'stomp', beat: 1.85 },
+          { type: 'clap', beat: 2.85 },
+          { type: 'clap', beat: 4.2 }
+        ]
+      },
+      {
+        title: 'Round 8',
+        speedTag: '🔥 神龍大俠最終戰',
+        pxPerSec: 330,
+        notes: [
+          { type: 'stomp', beat: 0 },
+          { type: 'pat', beat: 0.9 },
+          { type: 'clap', beat: 1.8 },
+          { type: 'clap', beat: 2.65 },
+          { type: 'stomp', beat: 3.8 },
+          { type: 'clap', beat: 4.7 }
         ]
       }
     ];
 
     const mapState = {
-      unlockedUpTo: 1,          // 目前已解鎖至第幾關（1～4）
+      unlockedUpTo: 1,          // 目前已解鎖至第幾關（1～5）
       completedLevels: new Set(),
       activeLevelId: 1
     };
 
-    let toastTimer = null;
-    function showLockedToast() {
-      const banner = document.getElementById('toast-banner');
-      banner.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 2200);
-    }
-
+    /* ==========================================================================
+       4. 首頁垂直武道館地圖渲染（關卡 1 至 5）
+       ========================================================================== */
     function renderVerticalMap() {
       const track = document.getElementById('vertical-map-track');
       if (!track) return;
 
-      // 功夫熊貓站立在目前可挑戰的最高關卡上方
-      const pandaAtLevel = Math.min(mapState.unlockedUpTo, 4);
+      const pandaAtLevel = Math.min(mapState.unlockedUpTo, 5);
 
       let html = `
         <!-- 中央白色垂直粗路徑線 -->
         <div class="absolute left-1/2 -translate-x-1/2 top-11 bottom-11 w-2.5 bg-white rounded-full shadow-sm pointer-events-none z-0"></div>
       `;
 
-      // 由上而下依序渲染關卡 4 -> 3 -> 2 -> 1，讓視覺呈由下往上 1 -> 2 -> 3 -> 4 攀升
+      // 由上而下依序渲染關卡 5 -> 4 -> 3 -> 2 -> 1，讓視覺呈由下往上 1 -> 2 -> 3 -> 4 -> 5 攀升
       for (let idx = LEVELS_DATA.length - 1; idx >= 0; idx--) {
         const lv = LEVELS_DATA[idx];
         const isUnlocked = lv.id <= mapState.unlockedUpTo;
         const isCompleted = mapState.completedLevels.has(lv.id);
-        const isPandaHere = lv.id === pandaAtLevel;
+        const hasPanda = lv.id === pandaAtLevel;
 
-        const circleClass = isUnlocked
-          ? `node-circle-unlocked ${isPandaHere ? 'node-circle-current' : ''}`
-          : 'node-circle-locked';
+        const circleClass = isUnlocked ? 'node-circle-unlocked cursor-pointer' : 'node-circle-locked';
+        const pillClass = isUnlocked ? 'pill-label-unlocked cursor-pointer' : 'pill-label-locked';
+        const clickAttr = isUnlocked ? `onclick="openLevel(${lv.id})"` : '';
 
-        const pillClass = isUnlocked
-          ? 'pill-label-unlocked cursor-pointer'
-          : 'pill-label-locked cursor-not-allowed';
+        const pandaHTML = hasPanda ? `
+          <div class="panda-mascot absolute -top-11 left-1/2 -translate-x-1/2 text-4xl sm:text-5xl pointer-events-none select-none z-20" title="目前修煉位置">
+            🐼
+          </div>
+        ` : '';
 
-        // 已過關顯示金黃色與星星徽章，未解鎖顯示灰色鎖頭
-        const statusBadge = isCompleted
-          ? ' ⭐'
-          : (!isUnlocked ? ' 🔒' : '');
+        const checkBadge = isCompleted ? `
+          <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">
+            ✓
+          </span>
+        ` : '';
 
-        const nodeContent = isUnlocked
-          ? `<span>${lv.id}</span>`
-          : `<span class="text-2xl sm:text-3xl">🔒</span>`;
+        const leftSideHTML = lv.side === 'left' ? `
+          <button ${clickAttr} class="${pillClass} px-3.5 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-black whitespace-nowrap">
+            ${lv.label}
+          </button>
+        ` : `<div class="w-4"></div>`;
 
-        const leftSlotHtml = lv.side === 'left'
-          ? `<button onclick="openLevel(${lv.id})" class="${pillClass} px-4 sm:px-6 py-2.5 rounded-full font-black text-base sm:text-xl whitespace-nowrap">
-               ${lv.label}${statusBadge}
-             </button>`
-          : '';
-
-        const rightSlotHtml = lv.side === 'right'
-          ? `<button onclick="openLevel(${lv.id})" class="${pillClass} px-4 sm:px-6 py-2.5 rounded-full font-black text-base sm:text-xl whitespace-nowrap">
-               ${lv.label}${statusBadge}
-             </button>`
-          : '';
+        const rightSideHTML = lv.side === 'right' ? `
+          <button ${clickAttr} class="${pillClass} px-3.5 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-black whitespace-nowrap">
+            ${lv.label}
+          </button>
+        ` : `<div class="w-4"></div>`;
 
         html += `
-          <div class="relative z-10 w-full grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+          <div class="relative z-10 w-full grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5 my-1.5">
             <div class="flex justify-end">
-              ${leftSlotHtml}
+              ${leftSideHTML}
             </div>
 
             <div class="relative flex items-center justify-center">
-              ${isPandaHere ? `<div class="panda-avatar-stand">${PANDA_AVATAR_SVG}</div>` : ''}
-              <button onclick="openLevel(${lv.id})" class="${circleClass} w-16 h-16 sm:w-20 sm:h-20 rounded-full font-black text-2xl sm:text-4xl flex items-center justify-center">
-                ${nodeContent}
+              ${pandaHTML}
+              <button ${clickAttr} class="${circleClass} relative w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center text-3xl sm:text-4xl font-black">
+                ${lv.id}
+                ${checkBadge}
               </button>
             </div>
 
             <div class="flex justify-start">
-              ${rightSlotHtml}
+              ${rightSideHTML}
             </div>
           </div>
         `;
@@ -1042,32 +1114,31 @@
 
     function backToMap() {
       stopAllAudioLoops();
-      document.getElementById('screen-stage').classList.add('hidden');
-      document.getElementById('screen-map').classList.remove('hidden');
+
+      document.getElementById('view-stage').classList.add('hidden');
+      document.getElementById('view-map').classList.remove('hidden');
       renderVerticalMap();
     }
 
     function openLevel(levelId) {
-      if (levelId > mapState.unlockedUpTo) {
-        showLockedToast();
-        return;
-      }
-
-      stopAllAudioLoops();
+      if (levelId > mapState.unlockedUpTo) return;
       mapState.activeLevelId = levelId;
+      stopAllAudioLoops();
 
-      const lv = LEVELS_DATA.find(item => item.id === levelId);
-      if (!lv) return;
+      const lv = LEVELS_DATA.find(l => l.id === levelId);
+      document.getElementById('view-map').classList.add('hidden');
+      document.getElementById('view-stage').classList.remove('hidden');
 
-      document.getElementById('screen-map').classList.add('hidden');
-      document.getElementById('screen-stage').classList.remove('hidden');
-      document.getElementById('stage-level-pill').textContent = `${lv.numText}：${lv.label}`;
+      document.getElementById('stage-level-badge').textContent = `${lv.numText}：${lv.label}`;
 
       document.getElementById('mode-level-1').classList.add('hidden');
       document.getElementById('mode-challenge').classList.add('hidden');
+      document.getElementById('mode-level-5').classList.add('hidden');
 
       if (levelId === 1) {
         setupLevel1();
+      } else if (levelId === 5) {
+        setupLevel5();
       } else {
         setupChallengeLevel(lv);
       }
@@ -1079,22 +1150,14 @@
     function openProgressModal() {
       const list = document.getElementById('progress-list');
       list.innerHTML = LEVELS_DATA.map(lv => {
-        const isCompleted = mapState.completedLevels.has(lv.id);
-        const isUnlocked = lv.id <= mapState.unlockedUpTo;
-        let statusText = '🔒 尚未解鎖';
-        let rowStyle = 'bg-slate-100 border-slate-300 text-slate-500';
-        if (isCompleted) {
-          statusText = '⭐ 已完成過關';
-          rowStyle = 'bg-amber-50 border-amber-400 text-[#1E293B]';
-        } else if (isUnlocked) {
-          statusText = '🐼 挑戰中';
-          rowStyle = 'bg-sky-50 border-sky-400 text-[#1E293B]';
-        }
+        const done = mapState.completedLevels.has(lv.id);
+        const unlocked = lv.id <= mapState.unlockedUpTo;
+        const statusText = done ? '✅ 已過關' : (unlocked ? '🔥 修煉中' : '🔒 未解鎖');
+        const rowBg = done ? 'bg-emerald-50 border-emerald-300' : (unlocked ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200');
         return `
-          <div onclick="${isUnlocked ? `closeProgressModal(); openLevel(${lv.id});` : 'showLockedToast()'}"
-               class="cursor-pointer border-2 ${rowStyle} rounded-2xl px-4 py-3 flex items-center justify-between font-black text-base sm:text-lg transition-transform active:scale-98">
-            <span>${lv.numText}：${lv.label}</span>
-            <span>${statusText}</span>
+          <div class="flex items-center justify-between px-4 py-2.5 rounded-xl border-2 ${rowBg}">
+            <span class="font-black text-slate-800">${lv.numText}｜${lv.label}</span>
+            <span class="font-bold text-sm">${statusText}</span>
           </div>
         `;
       }).join('');
@@ -1106,9 +1169,21 @@
     }
 
     function unlockAllLevelsForTeacher() {
-      mapState.unlockedUpTo = 4;
+      mapState.unlockedUpTo = 5;
       renderVerticalMap();
       openProgressModal();
+    }
+
+    function unlockAllLevelsDirectly() {
+      mapState.unlockedUpTo = 5;
+      renderVerticalMap();
+      playVictoryGong();
+      const btn = document.getElementById('btn-teacher-unlock');
+      if (btn) {
+        btn.innerHTML = '<span>✅</span><span>已解鎖五關</span>';
+        btn.classList.remove('bg-[#FDE047]', 'border-[#CA8A04]', 'text-[#713F12]');
+        btn.classList.add('bg-emerald-200', 'border-emerald-500', 'text-emerald-900');
+      }
     }
 
     function openResetModal() {
@@ -1119,288 +1194,389 @@
       document.getElementById('reset-modal').classList.add('hidden');
     }
 
-    function executeResetAll() {
+    function confirmResetAll() {
       stopAllAudioLoops();
       mapState.unlockedUpTo = 1;
       mapState.completedLevels.clear();
+      const btn = document.getElementById('btn-teacher-unlock');
+      if (btn) {
+        btn.innerHTML = '<span>🔓</span><span>解鎖五關</span>';
+        btn.classList.remove('bg-emerald-200', 'border-emerald-500', 'text-emerald-900');
+        btn.classList.add('bg-[#FDE047]', 'border-[#CA8A04]', 'text-[#713F12]');
+      }
       closeResetModal();
       backToMap();
     }
 
     /* ==========================================================================
-       6. 第一關：【認識每個動作代表含義】（一次僅呈現單一個大圖文卡片）
+       6. 第一關：【認識每個動作代表含義】（動態示範版）
        ========================================================================== */
-    const LEVEL_1_ACTIONS = ['clap', 'pat', 'stomp'];
-    let l1CurrentIdx = 0;
+    let l1Index = 0;
 
     function setupLevel1() {
-      l1CurrentIdx = 0;
+      l1Index = 0;
       document.getElementById('mode-level-1').classList.remove('hidden');
-      renderLevel1Card();
+      renderLevel1Card(true);
     }
 
-    function renderLevel1Card() {
-      const actionKey = LEVEL_1_ACTIONS[l1CurrentIdx];
-      document.getElementById('stage-step-pill').textContent = `第 ${l1CurrentIdx + 1} / 3 個`;
-      document.getElementById('l1-action-svg').innerHTML = getActionCartoonSVG(actionKey, null, true);
-      document.getElementById('l1-action-name').textContent = ACTION_LABELS[actionKey];
+    function renderLevel1Card(playSound = true) {
+      const actions = ['clap', 'pat', 'stomp'];
+      const currentType = actions[l1Index];
 
-      const prevBtn = document.getElementById('l1-prev-btn');
-      prevBtn.disabled = l1CurrentIdx === 0;
+      document.getElementById('stage-step-pill').textContent = `第 ${l1Index + 1} / 3 個`;
+      document.getElementById('l1-svg-box').innerHTML = getActionCartoonSVG(currentType, null);
+      document.getElementById('l1-title').textContent = ACTION_LABELS[currentType];
 
+      document.getElementById('l1-prev-btn').disabled = l1Index === 0;
       const nextBtn = document.getElementById('l1-next-btn');
-      if (l1CurrentIdx < LEVEL_1_ACTIONS.length - 1) {
+      if (l1Index < 2) {
         nextBtn.innerHTML = '<span>下一個</span><span>➡️</span>';
-        nextBtn.className = 'btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-lg sm:text-xl flex items-center gap-2';
+        nextBtn.className = 'btn-3d bg-[#10B981] hover:bg-emerald-400 text-[#1E293B] font-black px-8 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2';
       } else {
-        nextBtn.innerHTML = '<span>⭐</span><span>完成第一關，解鎖第二關！</span>';
-        nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-lg sm:text-xl flex items-center gap-2';
+        nextBtn.innerHTML = '<span>⭐ 完成第一關，前往第二關</span>';
+        nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-8 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2';
+      }
+
+      if (playSound) {
+        playBodyPercussion(currentType);
       }
     }
 
-    function triggerLevel1Sound() {
-      const actionKey = LEVEL_1_ACTIONS[l1CurrentIdx];
-      playBodyPercussion(actionKey);
-
-      const card = document.getElementById('l1-action-card');
-      card.classList.remove('animate-kungfu-bounce');
-      void card.offsetWidth;
-      card.classList.add('animate-kungfu-bounce');
-
-      const ring = document.createElement('div');
-      ring.className = 'qi-pulse-ring';
-      card.appendChild(ring);
-      setTimeout(() => ring.remove(), 500);
+    function playCurrentL1Sound() {
+      const actions = ['clap', 'pat', 'stomp'];
+      playBodyPercussion(actions[l1Index]);
     }
 
-    function prevLevel1Action() {
-      if (l1CurrentIdx > 0) {
-        l1CurrentIdx--;
-        renderLevel1Card();
-        triggerLevel1Sound();
-      }
-    }
-
-    function nextOrFinishLevel1() {
-      if (l1CurrentIdx < LEVEL_1_ACTIONS.length - 1) {
-        l1CurrentIdx++;
-        renderLevel1Card();
-        triggerLevel1Sound();
-      } else {
-        // 完成第一關，解鎖並進入第二關
-        mapState.completedLevels.add(1);
-        if (mapState.unlockedUpTo < 2) mapState.unlockedUpTo = 2;
-        playVictoryGong();
-        openLevel(2);
+    function stepLevel1(dir) {
+      if (dir === -1 && l1Index > 0) {
+        l1Index--;
+        renderLevel1Card(true);
+      } else if (dir === 1) {
+        if (l1Index < 2) {
+          l1Index++;
+          renderLevel1Card(true);
+        } else {
+          mapState.completedLevels.add(1);
+          if (mapState.unlockedUpTo < 2) {
+            mapState.unlockedUpTo = 2;
+          }
+          playVictoryGong();
+          openLevel(2);
+        }
       }
     }
 
     /* ==========================================================================
-       7. 第二、三、四關：【看圖做動作 -> 公佈答案並示範】
-          嚴格遵守每一關的出題規則與隨機生成器
+       7. 第二、三、四關：【節奏組合挑戰】
+          - 進入每一小關卡（每一題）時，馬上有示範
+          - 示範方式：手動態的拍一下、背景亮一下
+          - 保留原本的 1、2、3 白色數字框
        ========================================================================== */
-    let activeChallengeLevel = null;
-    let challengeQuestions = [];
-    let challengeQIndex = 0;
-    let lastRandomSignature = '';
-    const FIXED_DEMO_BEAT_MS = 900;
+    let scheduledTimers = [];
+    let l5AnimFrameId = null;
+    let l5BgmTimerId = null;
+    let l5BgmEnabled = true;
+    let l5BgmStep = 0;
+    let currentQuestionList = [];
+    let currentQIdx = 0;
+    let activeSequence = [];
+    const FIXED_DEMO_BEAT_MS = 850; // 節拍速度（無節拍器按鈕）
+
+    function stopL5Bgm() {
+      if (l5BgmTimerId !== null) {
+        clearInterval(l5BgmTimerId);
+        l5BgmTimerId = null;
+      }
+    }
+
+    /* 彈奏單顆擬真鋼琴音符（基頻＋八度／五度泛音＋低通濾波器模擬琴槌擊弦與自然延音） */
+    function playPianoNote(freq, startTime, duration = 0.75, volume = 0.16) {
+      const ctx = ensureAudioCtx();
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * 4.5, startTime);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.3, startTime + duration);
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, startTime);
+      masterGain.gain.linearRampToValueAtTime(volume, startTime + 0.012); // 鋼琴琴槌快速擊弦起音
+      masterGain.gain.exponentialRampToValueAtTime(volume * 0.35, startTime + 0.18);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      filter.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      // 基頻＋八度＋十二度泛音組合出溫暖清脆的鋼琴音色
+      const partials = [
+        { ratio: 1, type: 'triangle', amp: 1.0 },
+        { ratio: 2, type: 'sine',     amp: 0.45 },
+        { ratio: 3, type: 'sine',     amp: 0.18 }
+      ];
+
+      partials.forEach(p => {
+        const osc = ctx.createOscillator();
+        const pGain = ctx.createGain();
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(freq * p.ratio, startTime);
+        pGain.gain.setValueAtTime(p.amp, startTime);
+        osc.connect(pGain);
+        pGain.connect(filter);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      });
+    }
+
+    function playSimpleKungFuBgmStep(stepIdx) {
+      if (!l5BgmEnabled) return;
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime;
+
+      // 完整加長版《卡農 Canon in D》右手鋼琴樂章（64 步：包含前段慢板主題 ＋ 中段流動變奏 ＋ 經典大卡農華麗高潮樂段）
+      const canonMelody = [
+        // 【第一樂段：前段經典抒情主題（1～16 步）】
+        739.99, 659.25, 587.33, 554.37, 493.88, 440.00, 493.88, 554.37, // F#5 E5 D5 C#5 B4 A4 B4 C#5
+        587.33, 554.37, 493.88, 440.00, 392.00, 369.99, 392.00, 440.00, // D5 C#5 B4 A4 G4 F#4 G4 A4
+
+        // 【第二樂段：中段下行與上行抒情變奏（17～32 步）】
+        587.33, 659.25, 739.99, 880.00, 783.99, 659.25, 739.99, 587.33, // D5 E5 F#5 A5 G5 E5 F#5 D5
+        493.88, 587.33, 554.37, 440.00, 493.88, 392.00, 440.00, 554.37, // B4 D5 C#5 A4 B4 G4 A4 C#5
+
+        // 【第三樂段：經典大卡農八分音符躍動高潮樂段（33～48 步）】
+        739.99, 587.33, 659.25, 880.00, 739.99, 783.99, 880.00, 987.77, // F#5 D5 E5 A5 F#5 G5 A5 B5
+        1108.73, 987.77, 880.00, 783.99, 739.99, 659.25, 587.33, 659.25, // C#6 B5 A5 G5 F#5 E5 D5 E5
+
+        // 【第四樂段：華麗回旋與圓滿終止樂段（49～64 步）】
+        739.99, 880.00, 783.99, 739.99, 659.25, 739.99, 659.25, 587.33, // F#5 A5 G5 F#5 E5 F#5 E5 D5
+        493.88, 392.00, 440.00, 493.88, 587.33, 554.37, 493.88, 440.00  // B4 G4 A4 B4 D5 C#5 B4 A4
+      ];
+
+      // 經典《卡農 Canon in D》左手八小節低音進行（每 2 步換一個低音，完整貫穿全曲）：D - A - Bm - F#m - G - D - G - A
+      const canonBass = [
+        146.83, // D3
+        110.00, // A2
+        123.47, // B2
+        92.50,  // F#2
+        98.00,  // G2
+        73.42,  // D2
+        98.00,  // G2
+        110.00  // A2
+      ];
+
+      // 左手分解和弦內聲部＋高音裝飾和聲（讓後段聽起來更豐富飽滿）
+      const canonInner = [
+        293.66, // D4
+        220.00, // A3
+        246.94, // B3
+        185.00, // F#3
+        196.00, // G3
+        146.83, // D3
+        196.00, // G3
+        220.00  // A3
+      ];
+
+      const idx64 = stepIdx % canonMelody.length;
+      const chordIdx = Math.floor(idx64 / 2) % canonBass.length;
+      const mNote = canonMelody[idx64];
+      const bNote = canonBass[chordIdx];
+      const iNote = canonInner[chordIdx];
+
+      playPianoNote(mNote, now, 0.92, 0.16);
+      playPianoNote(bNote, now, 1.15, 0.14);
+      playPianoNote(iNote, now + 0.18, 0.72, 0.08);
+      // 進入後半段（第 33～64 步）時加上溫柔的鋼琴雙音和聲，呈現大卡農層次感
+      if (idx64 >= 32) {
+        playPianoNote(mNote * 0.75, now + 0.12, 0.65, 0.07);
+      }
+    }
+
+    function stopAllAudioLoops() {
+      scheduledTimers.forEach(tid => clearTimeout(tid));
+      scheduledTimers = [];
+      stopL5Bgm();
+      if (l5AnimFrameId !== null) {
+        cancelAnimationFrame(l5AnimFrameId);
+        l5AnimFrameId = null;
+      }
+      document.querySelectorAll('.rhythm-box').forEach(el => {
+        el.classList.remove('beat-lit', 'play-beat-anim');
+      });
+    }
 
     function setupChallengeLevel(lv) {
-      activeChallengeLevel = lv;
-      challengeQuestions = lv.fixedQuestions.map(q => [...q]);
-      challengeQIndex = 0;
-      lastRandomSignature = challengeQuestions[0].join(',');
-
       document.getElementById('mode-challenge').classList.remove('hidden');
-      renderChallengeView();
-      scheduleAutoDemoOnQuestion();
+      currentQuestionList = lv.fixedQuestions.map(seq => [...seq]);
+      currentQIdx = 0;
+      loadChallengeQuestion(0);
     }
 
-    /* 嚴格遵守各關規則的隨機題目產生器 */
-    function buildRandomSequenceForLevel(levelId) {
-      const allActions = ['clap', 'pat', 'stomp'];
-      let seq = [];
-      let attempts = 0;
-
-      do {
-        attempts++;
-        if (levelId === 2) {
-          // 第二關：一次一個動作，且一個動作做 2～4 次
-          const chosen = allActions[Math.floor(Math.random() * allActions.length)];
-          const count = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4
-          seq = Array(count).fill(chosen);
-        } else if (levelId === 3) {
-          // 第三關：一次兩個動作，每個動作可出現 1～2 次（總拍數 2～4 拍）
-          const shuffled = [...allActions].sort(() => Math.random() - 0.5);
-          const a1 = shuffled[0];
-          const a2 = shuffled[1];
-          const c1 = 1 + Math.floor(Math.random() * 2); // 1 or 2
-          const c2 = 1 + Math.floor(Math.random() * 2); // 1 or 2
-          seq = [...Array(c1).fill(a1), ...Array(c2).fill(a2)].sort(() => Math.random() - 0.5);
-        } else if (levelId === 4) {
-          // 第四關：一次三個動作，每個動作出現次數不限（總拍數 4～6 拍，包含全部 3 種動作）
-          const totalBeats = 4 + Math.floor(Math.random() * 3); // 4, 5, or 6
-          seq = [...allActions];
-          while (seq.length < totalBeats) {
-            seq.push(allActions[Math.floor(Math.random() * allActions.length)]);
-          }
-          seq.sort(() => Math.random() - 0.5);
-        }
-      } while (seq.join(',') === lastRandomSignature && attempts < 12);
-
-      lastRandomSignature = seq.join(',');
-      return seq;
-    }
-
-    function generateRandomQuestionForCurrentLevel() {
+    function loadChallengeQuestion(idx) {
       stopAllAudioLoops();
-      const newSeq = buildRandomSequenceForLevel(activeChallengeLevel.id);
-      challengeQuestions[challengeQIndex] = newSeq;
-      renderChallengeView();
-      scheduleAutoDemoOnQuestion();
-    }
+      currentQIdx = idx;
+      activeSequence = [...currentQuestionList[idx]];
 
-    function renderChallengeView() {
-      const lv = activeChallengeLevel;
-      const totalQ = challengeQuestions.length;
-      const seq = challengeQuestions[challengeQIndex];
+      const totalQ = currentQuestionList.length;
+      document.getElementById('stage-step-pill').textContent = `第 ${currentQIdx + 1} / ${totalQ} 題`;
 
-      document.getElementById('stage-step-pill').textContent = `第 ${challengeQIndex + 1} / ${totalQ} 題`;
-
-      // 渲染上方 1～12 題進度圓圈
-      const dotsBar = document.getElementById('challenge-dots-bar');
-      dotsBar.innerHTML = challengeQuestions.map((_, idx) => {
-        const isCurrent = idx === challengeQIndex;
+      // 渲染上方題號進度圓圈（1～12 題）
+      const dotsEl = document.getElementById('challenge-dots');
+      dotsEl.innerHTML = currentQuestionList.map((_, i) => {
+        const isCurrent = i === currentQIdx;
         const styleClass = isCurrent
           ? 'bg-[#D93829] text-white border-[#1E293B] scale-110'
           : 'bg-white text-[#1E293B] border-[#1E293B] hover:bg-amber-100';
         return `
-          <button onclick="jumpToChallengeQuestion(${idx})"
+          <button onclick="loadChallengeQuestion(${i})"
                   class="${styleClass} w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 font-black text-xs sm:text-sm flex items-center justify-center transition-transform">
-            ${idx + 1}
+            ${i + 1}
           </button>
         `;
       }).join('');
 
-      // 將連續相同的動作自動分組
-      const groups = [];
-      let globalBeatIdx = 0;
-      seq.forEach(type => {
-        const lastGroup = groups[groups.length - 1];
-        if (lastGroup && lastGroup.type === type) {
-          lastGroup.items.push({ type, globalIdx: globalBeatIdx, subBeat: lastGroup.items.length + 1 });
-        } else {
-          groups.push({
-            type,
-            items: [{ type, globalIdx: globalBeatIdx, subBeat: 1 }]
-          });
-        }
-        globalBeatIdx++;
-      });
+      renderChallengeCards(activeSequence);
 
-      const grid = document.getElementById('challenge-beats-grid');
-      grid.className = 'flex flex-wrap items-stretch justify-center gap-4 sm:gap-6';
-      grid.innerHTML = '';
-
-      groups.forEach(group => {
-        const groupBox = document.createElement('div');
-        groupBox.className = 'action-group-box shadow-sm';
-
-        // 點數圓點列（第一下閃一下、再第二下閃一下）
-        const dotsRow = document.createElement('div');
-        dotsRow.className = 'flex items-center justify-center gap-2.5 pt-1';
-        group.items.forEach(item => {
-          const dot = document.createElement('span');
-          dot.id = `challenge-dot-${item.globalIdx}`;
-          dot.className = 'count-dot';
-          dotsRow.appendChild(dot);
-        });
-        groupBox.appendChild(dotsRow);
-
-        // 組內各下卡片並排
-        const cardsRow = document.createElement('div');
-        cardsRow.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-4';
-
-        group.items.forEach(item => {
-          const card = document.createElement('div');
-          card.id = `challenge-beat-${item.globalIdx}`;
-          card.onclick = () => {
-            playBodyPercussion(item.type);
-            card.classList.remove('play-beat-anim', 'beat-lit');
-            void card.offsetWidth;
-            card.classList.add('play-beat-anim', 'beat-lit');
-
-            const dot = document.getElementById(`challenge-dot-${item.globalIdx}`);
-            if (dot) {
-              dot.classList.add('dot-lit');
-              setTimeout(() => {
-                dot.classList.remove('dot-lit');
-                card.classList.remove('beat-lit', 'play-beat-anim');
-              }, 550);
-            }
-          };
-          card.className = 'rhythm-box bg-white cursor-pointer border-4 border-[#1E293B] rounded-3xl p-3.5 sm:p-4 flex flex-col items-center text-center shadow-sm transition-all duration-150 hover:bg-amber-50/70';
-
-          card.innerHTML = `
-            <div class="w-32 h-32 sm:w-40 sm:h-40">
-              ${getActionCartoonSVG(item.type, item.subBeat)}
-            </div>
-          `;
-          cardsRow.appendChild(card);
-        });
-
-        groupBox.appendChild(cardsRow);
-        grid.appendChild(groupBox);
-      });
-
-      // 底部下一題／解鎖下一關按鈕狀態
       const nextBtn = document.getElementById('challenge-next-btn');
-      if (challengeQIndex < totalQ - 1) {
+      if (currentQIdx < totalQ - 1) {
         nextBtn.innerHTML = '<span>➡️</span><span>下一題</span>';
         nextBtn.className = 'btn-3d bg-[#D93829] hover:bg-red-600 text-white font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
-      } else if (activeChallengeLevel.id < 4) {
-        const nextLv = LEVELS_DATA.find(l => l.id === activeChallengeLevel.id + 1);
-        nextBtn.innerHTML = `<span>⭐</span><span>完成${activeChallengeLevel.numText}，解鎖${nextLv.numText}！</span>`;
-        nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
       } else {
-        nextBtn.innerHTML = '<span>🏆</span><span>完成第四關！領取神龍大俠獎章</span>';
-        nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
+        const lvId = mapState.activeLevelId;
+        if (lvId < 4) {
+          nextBtn.innerHTML = `<span>⭐</span><span>完成第${['一','二','三','四'][lvId - 1]}關，前往下一關</span>`;
+          nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
+        } else {
+          nextBtn.innerHTML = '<span>🏆</span><span>完成第四關！領取神龍大俠獎章</span>';
+          nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-4 rounded-2xl text-xl sm:text-2xl flex items-center gap-2';
+        }
       }
+
+      // 進入每一小關卡（每一題）時，馬上有示範：手動態的拍一下、背景亮一下
+      const autoTid = setTimeout(() => {
+        playChallengeDemoMeasure();
+      }, 280);
+      scheduledTimers.push(autoTid);
     }
 
-    function jumpToChallengeQuestion(idx) {
-      stopAllAudioLoops();
-      challengeQIndex = idx;
-      renderChallengeView();
-      scheduleAutoDemoOnQuestion();
+    function renderChallengeCards(seq) {
+      const grid = document.getElementById('challenge-cards-grid');
+      grid.innerHTML = '';
+
+      const sizeClass = seq.length <= 3
+        ? 'w-36 h-36 sm:w-44 sm:h-44'
+        : (seq.length === 4 ? 'w-32 h-32 sm:w-36 sm:h-36' : 'w-24 h-24 sm:w-28 sm:h-28');
+
+      seq.forEach((type, idx) => {
+        const card = document.createElement('div');
+        card.id = `challenge-card-${idx}`;
+        card.onclick = () => {
+          playBodyPercussion(type);
+          card.classList.remove('play-beat-anim', 'beat-lit');
+          void card.offsetWidth;
+          card.classList.add('play-beat-anim', 'beat-lit');
+          setTimeout(() => card.classList.remove('beat-lit', 'play-beat-anim'), 550);
+        };
+        card.className = 'rhythm-box bg-white cursor-pointer border-4 border-[#1E293B] rounded-3xl p-3 sm:p-4 flex flex-col items-center text-center shadow-sm transition-all duration-150 hover:bg-amber-50/70';
+
+        // 保留原本的 1、2、3 白色數字方框
+        card.innerHTML = `
+          <div class="${sizeClass}">
+            ${getActionCartoonSVG(type, idx + 1)}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
     }
 
-    function replayChallengeDemo() {
+    /* 隨機產生符合該關卡規則的題目，並立即播放示範 */
+    function generateRandomChallenge() {
       stopAllAudioLoops();
-      playChallengeDemoMeasure();
+      const lvId = mapState.activeLevelId;
+      const allActions = ['clap', 'pat', 'stomp'];
+      let newSeq = [];
+      let attempts = 0;
+
+      do {
+        newSeq = [];
+        attempts++;
+        if (lvId === 2) {
+          const chosen = allActions[Math.floor(Math.random() * allActions.length)];
+          const count = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4
+          for (let i = 0; i < count; i++) newSeq.push(chosen);
+        } else if (lvId === 3) {
+          const shuffled = [...allActions].sort(() => Math.random() - 0.5);
+          const firstAct = shuffled[0];
+          const secondAct = shuffled[1];
+          const c1 = 1 + Math.floor(Math.random() * 2); // 1 or 2
+          const c2 = 1 + Math.floor(Math.random() * 2); // 1 or 2
+          for (let i = 0; i < c1; i++) newSeq.push(firstAct);
+          for (let i = 0; i < c2; i++) newSeq.push(secondAct);
+        } else {
+          const counts = {
+            clap: 1 + Math.floor(Math.random() * 2),
+            pat: 1 + Math.floor(Math.random() * 2),
+            stomp: 1 + Math.floor(Math.random() * 2)
+          };
+          allActions.forEach(act => {
+            for (let i = 0; i < counts[act]; i++) newSeq.push(act);
+          });
+          newSeq.sort(() => Math.random() - 0.5);
+          if (newSeq.length > 6) newSeq = newSeq.slice(0, 6);
+        }
+      } while (JSON.stringify(newSeq) === JSON.stringify(activeSequence) && attempts < 10);
+
+      currentQuestionList[currentQIdx] = [...newSeq];
+      activeSequence = [...newSeq];
+      renderChallengeCards(activeSequence);
+
+      const autoTid = setTimeout(() => {
+        playChallengeDemoMeasure();
+      }, 280);
+      scheduledTimers.push(autoTid);
+    }
+
+    /* 示範方式：手動態的拍一下、背景亮一下 */
+    function playChallengeDemoMeasure() {
+      stopAllAudioLoops();
+      const beatCount = activeSequence.length;
+      const flashDurationMs = Math.floor(FIXED_DEMO_BEAT_MS * 0.65);
+
+      for (let i = 0; i < beatCount; i++) {
+        const startTid = setTimeout(() => {
+          document.querySelectorAll('.rhythm-box').forEach(el => el.classList.remove('beat-lit', 'play-beat-anim'));
+          const card = document.getElementById(`challenge-card-${i}`);
+          if (card) {
+            void card.offsetWidth;
+            card.classList.add('beat-lit', 'play-beat-anim');
+          }
+          playBodyPercussion(activeSequence[i]);
+        }, i * FIXED_DEMO_BEAT_MS);
+        scheduledTimers.push(startTid);
+
+        const offTid = setTimeout(() => {
+          const card = document.getElementById(`challenge-card-${i}`);
+          if (card) card.classList.remove('beat-lit', 'play-beat-anim');
+        }, i * FIXED_DEMO_BEAT_MS + flashDurationMs);
+        scheduledTimers.push(offTid);
+      }
     }
 
     function nextQuestionOrCompleteLevel() {
       stopAllAudioLoops();
-      if (challengeQIndex < challengeQuestions.length - 1) {
-        challengeQIndex++;
-        renderChallengeView();
-        scheduleAutoDemoOnQuestion();
+      if (currentQIdx < currentQuestionList.length - 1) {
+        loadChallengeQuestion(currentQIdx + 1);
         return;
       }
 
-      // 完成該關全部題目
-      const lvId = activeChallengeLevel.id;
+      const lvId = mapState.activeLevelId;
       mapState.completedLevels.add(lvId);
 
-      if (lvId < 4) {
+      if (lvId < 5) {
         if (mapState.unlockedUpTo < lvId + 1) {
           mapState.unlockedUpTo = lvId + 1;
         }
         playVictoryGong();
         openLevel(lvId + 1);
       } else {
-        // 完成第四關：施放彩色紙花、播放勝利鑼聲、開啟神龍大俠獎章彈窗
         playVictoryGong();
         launchCanvasConfetti();
         document.getElementById('medal-modal').classList.remove('hidden');
@@ -1408,75 +1584,323 @@
     }
 
     /* ==========================================================================
-       8. 自動亮燈與動態拍擊演奏引擎（手動態的拍一下、背景亮一下）
+       7B. 第五關：【滾動樂譜軌道挑戰（Clap on the Blue! 動態捲軸風格）】
+          - 支援「🌱 簡單版（每個動作間隔至少 3 秒）」與「🔥 進階版（清晰明確多動作挑戰）」
+          - 彩色圓形節拍球（拍手＝藍球、拍腿＝黃球、跺腳＝紅球）由右往左平滑滾動
+          - 當節拍球經過左側星星判定線（24% 位置）時，星星閃耀放大＋發出對應動作音效
        ========================================================================== */
-    let scheduledTimers = [];
+    let l5RoundIdx = 0;
+    let l5Difficulty = 'easy'; // 'easy'（每動作間隔至少 3 秒） | 'advanced'（進階清晰多動作）
+    let l5ActiveNotes = [];
+    /* 產生進階版多樣化不同動作節奏組合（每輪 20～26 個動作，每顆球保留充足清晰間距絕不重疊） */
+    function generateAdvancedVariedNotes(roundIdx) {
+      const actions = ['clap', 'pat', 'stomp'];
+      // Round 1 ~ 8 依序產生 20 ~ 26 個動作
+      const noteCount = 20 + Math.round((roundIdx / 7) * 6);
+      const notes = [];
+      let currentBeat = 0;
 
-    function stopAllAudioLoops() {
-      scheduledTimers.forEach(t => clearTimeout(t));
-      scheduledTimers = [];
-      document.querySelectorAll('.rhythm-box').forEach(el => el.classList.remove('beat-lit', 'play-beat-anim'));
-      document.querySelectorAll('.count-dot').forEach(el => el.classList.remove('dot-lit'));
-    }
-
-    function scheduleAutoDemoOnQuestion() {
-      const startDelayTid = setTimeout(() => {
-        playChallengeDemoMeasure();
-      }, 280);
-      scheduledTimers.push(startDelayTid);
-    }
-
-    function playChallengeDemoMeasure() {
-      const seq = challengeQuestions[challengeQIndex];
-      const beatCount = seq.length;
-      const flashDurationMs = Math.floor(FIXED_DEMO_BEAT_MS * 0.65);
-
-      for (let i = 0; i < beatCount; i++) {
-        // 第 i 下：手動態的拍一下、背景亮一下，同時發出拍擊聲
-        const startTid = setTimeout(() => {
-          document.querySelectorAll('#challenge-beats-grid .rhythm-box').forEach(el => el.classList.remove('beat-lit', 'play-beat-anim'));
-          document.querySelectorAll('#challenge-beats-grid .count-dot').forEach(el => el.classList.remove('dot-lit'));
-          const card = document.getElementById(`challenge-beat-${i}`);
-          const dot = document.getElementById(`challenge-dot-${i}`);
-          if (card) {
-            void card.offsetWidth;
-            card.classList.add('beat-lit', 'play-beat-anim');
+      for (let i = 0; i < noteCount; i++) {
+        // 確保動作豐富多變，避免連續三個全部相同
+        let candidates = [...actions];
+        if (i >= 2 && notes[i - 1].type === notes[i - 2].type) {
+          candidates = actions.filter(a => a !== notes[i - 1].type);
+        }
+        // 每 3 個動作盡量讓拍手、拍腿、跺腳三種動作輪流登場
+        if (i >= 2) {
+          const recentTypes = new Set(notes.slice(-2).map(n => n.type));
+          const unused = candidates.filter(a => !recentTypes.has(a));
+          if (unused.length > 0 && Math.random() < 0.72) {
+            candidates = unused;
           }
-          if (dot) dot.classList.add('dot-lit');
-          playBodyPercussion(seq[i]);
-        }, i * FIXED_DEMO_BEAT_MS);
-        scheduledTimers.push(startTid);
+        }
+        const chosenType = candidates[Math.floor(Math.random() * candidates.length)];
+        notes.push({ type: chosenType, beat: Number(currentBeat.toFixed(2)) });
 
-        // 閃亮與動作完成後熄滅復位，讓下一拍「再動態拍一下、再亮一下」更分明
-        const offTid = setTimeout(() => {
-          const card = document.getElementById(`challenge-beat-${i}`);
-          const dot = document.getElementById(`challenge-dot-${i}`);
-          if (card) card.classList.remove('beat-lit', 'play-beat-anim');
-          if (dot) dot.classList.remove('dot-lit');
-        }, i * FIXED_DEMO_BEAT_MS + flashDurationMs);
-        scheduledTimers.push(offTid);
+        // 進階版每拍間隔至少 2 拍（約 1.3 秒，像素距離超過 240px），確保每顆大動作球彼此清楚分開、絕不重疊
+        const r = Math.random();
+        if (r < 0.72) {
+          currentBeat += 2.0;  // 穩定 2 拍間隔（對齊卡農鋼琴主旋律拍點，球與球間距寬敞清晰）
+        } else {
+          currentBeat += 3.0;  // 偶爾空一拍變化節奏，依然精準落在卡農鋼琴拍點上
+        }
+      }
+      return notes;
+    }
+
+    const L5_NOTE_STYLES = {
+      clap: { bg: '#2998E8', ring: '#0369A1', label: '拍手' },
+      pat:  { bg: '#F59E0B', ring: '#B45309', label: '拍腿' },
+      stomp:{ bg: '#EF4444', ring: '#B91C1C', label: '跺腳' }
+    };
+
+    function setLevel5Difficulty(diff) {
+      l5Difficulty = diff;
+      const easyBtn = document.getElementById('l5-diff-easy');
+      const advBtn = document.getElementById('l5-diff-advanced');
+      if (easyBtn && advBtn) {
+        if (diff === 'easy') {
+          easyBtn.className = 'btn-3d bg-[#10B981] text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5';
+          advBtn.className = 'btn-3d bg-white hover:bg-amber-50 text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5';
+        } else {
+          easyBtn.className = 'btn-3d bg-white hover:bg-amber-50 text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5';
+          advBtn.className = 'btn-3d bg-[#F59E0B] text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5';
+        }
+      }
+      loadLevel5Round(l5RoundIdx);
+    }
+
+    function setupLevel5() {
+      document.getElementById('mode-level-5').classList.remove('hidden');
+      l5Difficulty = 'easy';
+      const easyBtn = document.getElementById('l5-diff-easy');
+      const advBtn = document.getElementById('l5-diff-advanced');
+      if (easyBtn && advBtn) {
+        easyBtn.className = 'btn-3d bg-[#10B981] text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5';
+        advBtn.className = 'btn-3d bg-white hover:bg-amber-50 text-[#1E293B] font-black px-4 sm:px-5 py-2 rounded-xl text-base sm:text-lg flex items-center gap-1.5';
+      }
+      loadLevel5Round(0);
+    }
+
+    function loadLevel5Round(idx) {
+      stopAllAudioLoops();
+      l5RoundIdx = idx;
+      const totalRounds = LEVEL_5_ROUNDS.length;
+      const round = LEVEL_5_ROUNDS[l5RoundIdx];
+
+      document.getElementById('stage-step-pill').textContent = `第 ${l5RoundIdx + 1} / ${totalRounds} 回合`;
+      const titlePill = document.getElementById('l5-round-title-pill');
+      if (titlePill) titlePill.textContent = round.title;
+
+      const speedBadge = document.getElementById('l5-speed-badge');
+      if (speedBadge) {
+        speedBadge.textContent = l5Difficulty === 'easy'
+          ? '🌱 簡單版：每拍間隔至少 3 秒'
+          : `🔥 進階版：每拍清楚間隔（${round.speedTag}）`;
+      }
+
+      // 渲染上方 8 回合圓圈切換鈕
+      const dotsEl = document.getElementById('l5-round-dots');
+      dotsEl.innerHTML = LEVEL_5_ROUNDS.map((_, i) => {
+        const isCurrent = i === l5RoundIdx;
+        const styleClass = isCurrent
+          ? 'bg-[#D93829] text-white border-[#1E293B] scale-110'
+          : 'bg-white text-[#1E293B] border-[#1E293B] hover:bg-amber-100';
+        return `
+          <button onclick="loadLevel5Round(${i})"
+                  class="${styleClass} w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 font-black text-xs sm:text-sm flex items-center justify-center transition-transform">
+            ${i + 1}
+          </button>
+        `;
+      }).join('');
+
+      const nextBtn = document.getElementById('l5-next-btn');
+      if (l5RoundIdx < totalRounds - 1) {
+        nextBtn.innerHTML = '<span>➡️</span><span>下一回合</span>';
+        nextBtn.className = 'btn-3d bg-[#D93829] hover:bg-red-600 text-white font-black px-7 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2';
+      } else {
+        nextBtn.innerHTML = '<span>🏆</span><span>完成第五關！領取神龍大俠獎章</span>';
+        nextBtn.className = 'btn-3d bg-[#F4BE41] hover:bg-amber-300 text-[#1E293B] font-black px-7 py-3.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2';
+      }
+
+      const startTid = setTimeout(() => {
+        startLevel5RoundPlay();
+      }, 280);
+      scheduledTimers.push(startTid);
+    }
+
+    function triggerL5StarBurst() {
+      const star = document.getElementById('l5-hit-star');
+      const ring = document.getElementById('l5-hit-ring');
+      if (star) {
+        star.classList.remove('star-hit-active');
+        void star.offsetWidth;
+        star.classList.add('star-hit-active');
+      }
+      if (ring) {
+        ring.style.backgroundColor = 'rgba(250, 204, 21, 0.55)';
+        ring.style.borderColor = '#EA580C';
+        setTimeout(() => {
+          ring.style.backgroundColor = '';
+          ring.style.borderColor = '';
+        }, 240);
       }
     }
 
-    /* ==========================================================================
-       9. 全螢幕 Canvas Confetti 彩色紙花慶祝動畫
-       ========================================================================== */
-    let confettiAnimId = null;
+    function triggerL5ManualHit() {
+      triggerL5StarBurst();
+      // 尋找最接近判定線的未擊中音符並立即觸發動作音效
+      let closest = null;
+      let minDist = Infinity;
+      l5ActiveNotes.forEach(n => {
+        if (!n.hit) {
+          const dist = Math.abs(n.currentX - n.targetX);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = n;
+          }
+        }
+      });
+      if (closest && minDist < 120) {
+        closest.hit = true;
+        playBodyPercussion(closest.type);
+        if (closest.el) {
+          closest.el.classList.add('note-ball-hit');
+        }
+      }
+    }
 
+    function startLevel5RoundPlay() {
+      stopAllAudioLoops();
+
+      const round = LEVEL_5_ROUNDS[l5RoundIdx];
+      const lane = document.getElementById('l5-track-lane');
+      const notesLayer = document.getElementById('l5-notes-layer');
+      const banner = document.getElementById('l5-phase-banner');
+      if (!lane || !notesLayer) return;
+
+      const laneWidth = lane.getBoundingClientRect().width || 800;
+      const hitLineX = laneWidth * 0.24; // 判定線位於左側 24% 處
+      const startSpawnX = laneWidth + 95; // 從畫面右側外平滑滾入
+
+      // 統一以《卡農鋼琴版》的節拍時鐘為基準，確保每一顆拍手／拍腿／跺腳球都精準落在卡農鋼琴拍點上：
+      // - 簡單版：卡農鋼琴每拍 0.80 秒（4 拍 = 3.20 秒一個動作），每個動作精準落在卡農主旋律重拍上
+      // - 進階版：卡農鋼琴每拍 0.65 秒（2 拍 = 1.30 秒一個動作，球距約 245px），每顆大動作球清楚分開絕不重疊
+      const isEasy = l5Difficulty === 'easy';
+      const canonBeatSec = isEasy ? 0.80 : 0.65;
+      const speed = isEasy ? 145 : (185 + l5RoundIdx * 4);
+      const pxPerCanonBeat = speed * canonBeatSec;
+
+      const activeRoundNotes = isEasy
+        ? round.notes.map((n, idx) => ({ type: n.type, beat: idx * 4 }))
+        : generateAdvancedVariedNotes(l5RoundIdx);
+
+      banner.textContent = isEasy
+        ? '🌱 簡單版：跟著卡農鋼琴節拍，每 4 拍（3.2 秒）一起拍！'
+        : `🔥 進階版（共 ${activeRoundNotes.length} 個動作）：看清楚每顆球，跟著卡農節拍拍打！`;
+      banner.className = isEasy
+        ? 'bg-[#059669] text-white border-3 border-[#1E293B] px-6 py-2 rounded-full font-black text-lg sm:text-2xl shadow-sm tracking-wide'
+        : 'bg-[#0284C7] text-white border-3 border-[#1E293B] px-6 py-2 rounded-full font-black text-lg sm:text-2xl shadow-sm tracking-wide';
+
+      // 計算第一顆球從起點滾到判定線所需的時間，讓卡農鋼琴的第 0 拍剛好對齊第一顆球撞線！
+      const leadInSec = (startSpawnX - hitLineX) / speed;
+
+      notesLayer.innerHTML = '';
+      l5ActiveNotes = activeRoundNotes.map((n, idx) => {
+        const style = L5_NOTE_STYLES[n.type];
+        const hitTimeSec = leadInSec + n.beat * canonBeatSec;
+        const initialX = hitLineX + hitTimeSec * speed;
+
+        const ball = document.createElement('div');
+        ball.style.left = `${initialX}px`;
+        ball.style.top = '50%';
+        ball.style.transform = 'translate(-50%, -50%)';
+        ball.style.backgroundColor = style.bg;
+        ball.className = 'absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 border-[#1E293B] shadow-xl flex flex-col items-center justify-center text-white select-none p-1.5';
+
+        ball.innerHTML = `
+          <div class="w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-full p-1.5 border-3 border-[#1E293B] flex items-center justify-center shadow-inner">
+            ${getActionCartoonSVG(n.type, null)}
+          </div>
+          <span class="mt-0.5 text-base sm:text-lg font-black tracking-wider drop-shadow leading-none">${style.label}</span>
+        `;
+        notesLayer.appendChild(ball);
+
+        return {
+          idx,
+          type: n.type,
+          beat: n.beat,
+          hitTimeSec,
+          initialX,
+          currentX: initialX,
+          targetX: hitLineX,
+          hit: false,
+          el: ball
+        };
+      });
+
+      let startTime = null;
+      let lastPlayedCanonBeat = -1;
+
+      function stepScroll(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsedSec = (timestamp - startTime) / 1000;
+        let allPassed = true;
+
+        // 簡單版與進階版皆採用正常平穩的《卡農鋼琴》速度（簡單版 0.80 秒/拍、進階版正常 0.65 秒/拍，不加速）
+        const bgmUnitSec = canonBeatSec;
+        const currentCanonBeat = Math.floor((elapsedSec - leadInSec) / bgmUnitSec);
+        if (currentCanonBeat >= 0 && currentCanonBeat > lastPlayedCanonBeat) {
+          lastPlayedCanonBeat = currentCanonBeat;
+          playSimpleKungFuBgmStep(currentCanonBeat);
+        }
+
+        l5ActiveNotes.forEach(note => {
+          note.currentX = note.initialX - elapsedSec * speed;
+          if (note.el) {
+            note.el.style.left = `${note.currentX}px`;
+          }
+
+          // 當圓球中心抵達左側星星判定線時（elapsedSec >= note.hitTimeSec）自動觸發拍擊音效與星芒彈跳
+          if (!note.hit && elapsedSec >= note.hitTimeSec) {
+            note.hit = true;
+            playBodyPercussion(note.type);
+            triggerL5StarBurst();
+            if (note.el) {
+              note.el.classList.add('note-ball-hit');
+            }
+          }
+
+          if (note.currentX > -120) {
+            allPassed = false;
+          }
+        });
+
+        if (!allPassed) {
+          l5AnimFrameId = requestAnimationFrame(stepScroll);
+        } else {
+          l5AnimFrameId = null;
+          stopL5Bgm();
+          banner.textContent = '👏 太棒了！可點「再玩一次本回合」或按「下一回合」';
+          banner.className = 'bg-[#10B981] text-[#1E293B] border-3 border-[#1E293B] px-6 py-2 rounded-full font-black text-lg sm:text-xl shadow-sm';
+        }
+      }
+
+      l5AnimFrameId = requestAnimationFrame(stepScroll);
+    }
+
+    function nextOrFinishLevel5() {
+      stopAllAudioLoops();
+      if (l5RoundIdx < LEVEL_5_ROUNDS.length - 1) {
+        loadLevel5Round(l5RoundIdx + 1);
+      } else {
+        mapState.completedLevels.add(5);
+        playVictoryGong();
+        launchCanvasConfetti();
+        document.getElementById('medal-modal').classList.remove('hidden');
+      }
+    }
+
+    function closeMedalAndReturnMap() {
+      document.getElementById('medal-modal').classList.add('hidden');
+      backToMap();
+    }
+
+    /* ==========================================================================
+       8. 通關全螢幕彩帶特效
+       ========================================================================== */
     function launchCanvasConfetti() {
       const canvas = document.getElementById('confetti-canvas');
-      if (!canvas) return;
-      canvas.classList.remove('hidden');
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      const colors = ['#FACC15', '#D93829', '#10B981', '#38BDF8', '#EC4899', '#A855F7'];
-      const particles = Array.from({ length: 130 }, () => ({
+      const colors = ['#FACC15', '#D93829', '#10B981', '#38BDF8', '#F472B6', '#FB923C'];
+      const pieces = Array.from({ length: 120 }, () => ({
         x: Math.random() * canvas.width,
-        y: Math.random() * -canvas.height,
-        w: 8 + Math.random() * 10,
-        h: 10 + Math.random() * 12,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        w: 10 + Math.random() * 10,
+        h: 6 + Math.random() * 8,
         color: colors[Math.floor(Math.random() * colors.length)],
         vy: 3 + Math.random() * 4.5,
         vx: -2 + Math.random() * 4,
@@ -1484,13 +1908,10 @@
         vRot: -0.1 + Math.random() * 0.2
       }));
 
-      let frames = 0;
-      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-
-      function step() {
-        frames++;
+      let frame = 0;
+      function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
+        pieces.forEach(p => {
           p.x += p.vx;
           p.y += p.vy;
           p.rot += p.vRot;
@@ -1501,33 +1922,28 @@
           ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
         });
-
-        if (frames < 240) {
-          confettiAnimId = requestAnimationFrame(step);
+        frame++;
+        if (frame < 160) {
+          requestAnimationFrame(draw);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          canvas.classList.add('hidden');
         }
       }
-      step();
+      draw();
     }
 
-    function closeMedalModalAndMap() {
-      document.getElementById('medal-modal').classList.add('hidden');
-      backToMap();
-    }
-
-    function closeMedalAndReset() {
-      document.getElementById('medal-modal').classList.add('hidden');
-      executeResetAll();
-    }
-
-    /* ==========================================================================
-       10. 初始化渲染首頁垂直地圖
-       ========================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      renderVerticalMap();
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
     });
+
+    // 初始化首頁垂直闖關地圖
+    window.onload = function () {
+      renderVerticalMap();
+    };
   </script>
 </body>
 </html>
